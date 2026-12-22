@@ -6,7 +6,6 @@ import re
 import time
 from dataclasses import dataclass, field
 from datetime import datetime
-from typing import Optional
 from urllib.parse import urljoin
 
 import requests
@@ -100,7 +99,7 @@ def fetch_board_articles(board: Board) -> list[dict]:
     return refs
 
 
-def fetch_article_content(url: str) -> Optional[PTTArticle]:
+def fetch_article_content(url: str) -> PTTArticle | None:
     try:
         resp = fetch(url, cookies=COOKIES, retries=2)
     except requests.RequestException:

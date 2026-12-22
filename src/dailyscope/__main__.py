@@ -24,11 +24,17 @@ def main() -> None:
     run_p = sub.add_parser("run", help="Run the full pipeline")
     run_p.add_argument("--config", default=None, help="Path to config.yaml")
     run_p.add_argument("--dry-run", action="store_true", help="Skip full-text extraction")
-    run_p.add_argument("--provider", default=None, help="Override AI provider (openai/anthropic/gemini/ollama/none)")
+    run_p.add_argument(
+        "--provider", default=None,
+        help="Override AI provider (openai/anthropic/gemini/ollama/none)",
+    )
 
     # --- test ---
     test_p = sub.add_parser("test", help="Quick test: crawl a single source")
-    test_p.add_argument("source", nargs="?", default=None, help="Source code to test (e.g. cna, ltn)")
+    test_p.add_argument(
+        "source", nargs="?", default=None,
+        help="Source code to test (e.g. cna, ltn)",
+    )
     test_p.add_argument("--list", action="store_true", help="List available source codes")
 
     # --- sources ---

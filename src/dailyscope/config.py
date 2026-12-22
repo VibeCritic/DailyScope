@@ -108,9 +108,18 @@ def load_config(path: str | Path | None = None) -> Config:
     notify_raw = raw.get("notify", {})
     notify = NotifyConfig(
         line_token=_env("DAILYSCOPE_LINE_TOKEN", notify_raw.get("line_token", "")),
-        telegram_bot_token=_env("DAILYSCOPE_TELEGRAM_BOT_TOKEN", notify_raw.get("telegram_bot_token", "")),
-        telegram_chat_id=_env("DAILYSCOPE_TELEGRAM_CHAT_ID", notify_raw.get("telegram_chat_id", "")),
-        discord_webhook_url=_env("DAILYSCOPE_DISCORD_WEBHOOK", notify_raw.get("discord_webhook_url", "")),
+        telegram_bot_token=_env(
+            "DAILYSCOPE_TELEGRAM_BOT_TOKEN",
+            notify_raw.get("telegram_bot_token", ""),
+        ),
+        telegram_chat_id=_env(
+            "DAILYSCOPE_TELEGRAM_CHAT_ID",
+            notify_raw.get("telegram_chat_id", ""),
+        ),
+        discord_webhook_url=_env(
+            "DAILYSCOPE_DISCORD_WEBHOOK",
+            notify_raw.get("discord_webhook_url", ""),
+        ),
         email_smtp_host=notify_raw.get("email_smtp_host", ""),
         email_smtp_port=int(notify_raw.get("email_smtp_port", 587)),
         email_username=_env("DAILYSCOPE_EMAIL_USER", notify_raw.get("email_username", "")),

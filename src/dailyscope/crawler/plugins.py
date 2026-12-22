@@ -32,12 +32,12 @@ def run_plugins(
     plugin_dir: str | Path = "plugins",
     limit: int = 15,
     **kwargs,
-) -> list["Article"]:
+) -> list[Article]:
     files = discover_plugins(plugin_dir)
     if not files:
         return []
 
-    articles: list["Article"] = []
+    articles: list[Article] = []
     for path in files:
         name = f"dailyscope_plugin_{path.stem}"
         spec = importlib.util.spec_from_file_location(name, path)

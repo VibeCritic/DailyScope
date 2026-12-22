@@ -9,7 +9,6 @@ import xml.etree.ElementTree as ET
 from dataclasses import dataclass, field
 from datetime import datetime
 from email.utils import parsedate_to_datetime
-from typing import Optional
 
 import requests
 
@@ -35,7 +34,7 @@ NS = {
 class FeedItem:
     title: str
     link: str
-    published: Optional[datetime] = None
+    published: datetime | None = None
     summary: str = ""
     extra: dict = field(default_factory=dict)
 
@@ -86,7 +85,7 @@ def _retry_delay(resp: requests.Response, backoff: float, attempt: int) -> float
     return backoff * (2**attempt)
 
 
-def _parse_date(raw: str) -> Optional[datetime]:
+def _parse_date(raw: str) -> datetime | None:
     raw = (raw or "").strip()
     if not raw:
         return None
@@ -100,7 +99,7 @@ def _parse_date(raw: str) -> Optional[datetime]:
         return None
 
 
-def _text(el: Optional[ET.Element]) -> str:
+def _text(el: ET.Element | None) -> str:
     return (el.text or "").strip() if el is not None else ""
 
 

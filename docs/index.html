@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DailyScope — AI-Powered Daily News Digest for Taiwan</title>
+<meta name="description" content="Open-source AI news aggregator: 13 Taiwan RSS sources + PTT + Google Trends, summarized by AI, delivered to LINE/Telegram/Discord.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#fafafa;--bg2:#fff;--fg:#1a1a2e;--fg2:#555;--fg3:#888;
+  --accent:#2563eb;--accent2:#7c3aed;--accent-soft:rgba(37,99,235,.08);
+  --border:#e2e8f0;--surface:#fff;--card-shadow:0 1px 3px rgba(0,0,0,.06),0 1px 2px rgba(0,0,0,.04);
+  --code-bg:#f1f5f9;--gradient:linear-gradient(135deg,#2563eb 0%,#7c3aed 50%,#db2777 100%);
+  --rs:12px;
+}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f0f1a;--bg2:#1a1a2e;--fg:#e8e8f0;--fg2:#a0a0b8;--fg3:#666;
+  --accent:#60a5fa;--accent2:#a78bfa;--accent-soft:rgba(96,165,250,.1);
+  --border:#2a2a40;--surface:#1e1e32;--card-shadow:0 1px 3px rgba(0,0,0,.3);
+  --code-bg:#1e1e32;color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#0f0f1a;--bg2:#1a1a2e;--fg:#e8e8f0;--fg2:#a0a0b8;--fg3:#666;
+  --accent:#60a5fa;--accent2:#a78bfa;--accent-soft:rgba(96,165,250,.1);
+  --border:#2a2a40;--surface:#1e1e32;--card-shadow:0 1px 3px rgba(0,0,0,.3);
+  --code-bg:#1e1e32;color-scheme:dark;
+}
+html{scroll-behavior:smooth}
+body{
+  font-family:'Inter',system-ui,-apple-system,sans-serif;
+  background:var(--bg);color:var(--fg);line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:1080px;margin:0 auto;padding:0 max(20px,env(safe-area-inset-left,0px))}
+
+/* ---- NAV ---- */
+nav{
+  position:sticky;top:0;z-index:100;
+  background:color-mix(in srgb,var(--bg) 85%,transparent);
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--border);
+}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;height:56px}
+nav .logo{font-weight:800;font-size:1.15rem;background:var(--gradient);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+nav .links{display:flex;gap:24px;align-items:center;font-size:.88rem;font-weight:500;color:var(--fg2)}
+nav .links a{color:var(--fg2)}
+nav .links a:hover{color:var(--fg)}
+.theme-btn{
+  background:none;border:1px solid var(--border);border-radius:8px;
+  width:34px;height:34px;cursor:pointer;display:flex;align-items:center;justify-content:center;
+  color:var(--fg2);font-size:1.1rem;transition:border-color .15s;
+}
+.theme-btn:hover{border-color:var(--accent)}
+
+/* ---- HERO ---- */
+.hero{
+  text-align:center;padding:80px 20px 60px;
+  position:relative;overflow:hidden;
+}
+.hero::before{
+  content:'';position:absolute;top:-40%;left:-20%;width:140%;height:180%;
+  background:radial-gradient(ellipse at 30% 20%,rgba(37,99,235,.07) 0%,transparent 50%),
+             radial-gradient(ellipse at 70% 80%,rgba(124,58,237,.06) 0%,transparent 50%);
+  pointer-events:none;animation:drift 20s ease-in-out infinite alternate;
+}
+@keyframes drift{0%{transform:translate(0,0)}100%{transform:translate(-3%,2%)}}
+.hero h1{
+  font-size:clamp(2.5rem,6vw,4rem);font-weight:800;letter-spacing:-.03em;
+  background:var(--gradient);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  position:relative;
+}
+.hero .tagline{
+  font-size:clamp(1rem,2.5vw,1.3rem);color:var(--fg2);margin:12px 0 8px;
+  position:relative;
+}
+.hero .sub{font-size:.95rem;color:var(--fg3);margin-bottom:32px;position:relative}
+.hero .ctas{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;position:relative}
+.btn{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:12px 28px;border-radius:10px;font-weight:600;font-size:.95rem;
+  transition:transform .12s,box-shadow .15s;border:none;cursor:pointer;
+}
+.btn:hover{transform:translateY(-1px);text-decoration:none}
+.btn-primary{background:var(--gradient);color:#fff;box-shadow:0 4px 14px rgba(37,99,235,.25)}
+.btn-primary:hover{box-shadow:0 6px 20px rgba(37,99,235,.35);color:#fff}
+.btn-secondary{background:var(--surface);color:var(--fg);border:1px solid var(--border);box-shadow:var(--card-shadow)}
+.btn-secondary:hover{border-color:var(--accent)}
+
+/* ---- SCREENSHOTS ---- */
+.screenshots{text-align:center;padding:0 20px 60px;position:relative}
+.screenshots img{
+  max-width:min(720px,100%);border-radius:16px;
+  box-shadow:0 20px 60px rgba(0,0,0,.12);border:1px solid var(--border);
+}
+.screenshots .caption{font-size:.85rem;color:var(--fg3);margin-top:12px}
+
+/* ---- SECTIONS ---- */
+section{padding:60px 0}
+section h2{
+  font-size:1.8rem;font-weight:700;text-align:center;margin-bottom:12px;
+  letter-spacing:-.02em;
+}
+section .section-sub{text-align:center;color:var(--fg2);margin-bottom:40px;font-size:1rem}
+
+/* ---- FEATURES ---- */
+.features-grid{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));
+  gap:16px;
+}
+.feature-card{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--rs);
+  padding:24px;box-shadow:var(--card-shadow);transition:transform .15s,box-shadow .15s;
+}
+.feature-card:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,.08)}
+.feature-card .icon{font-size:1.6rem;margin-bottom:10px}
+.feature-card h3{font-size:1rem;font-weight:600;margin-bottom:6px}
+.feature-card p{font-size:.88rem;color:var(--fg2);line-height:1.5}
+
+/* ---- INSTALL ---- */
+.install-tabs{display:flex;gap:4px;justify-content:center;margin-bottom:20px;flex-wrap:wrap}
+.tab-btn{
+  padding:8px 20px;border-radius:8px;border:1px solid var(--border);
+  background:var(--bg);color:var(--fg2);font-size:.88rem;font-weight:500;
+  cursor:pointer;transition:all .15s;font-family:inherit;
+}
+.tab-btn.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.tab-btn:hover:not(.active){border-color:var(--accent);color:var(--accent)}
+.tab-content{display:none;max-width:640px;margin:0 auto}
+.tab-content.active{display:block}
+.code-block{
+  background:var(--code-bg);border:1px solid var(--border);border-radius:10px;
+  padding:20px 24px;font-family:'JetBrains Mono',monospace;font-size:.88rem;
+  line-height:1.7;overflow-x:auto;position:relative;
+}
+.code-block .comment{color:var(--fg3)}
+.code-block .cmd{color:var(--accent)}
+.step{font-weight:600;color:var(--accent2);display:block;margin-top:8px}
+.step:first-child{margin-top:0}
+
+/* ---- DOWNLOADS ---- */
+.download-grid{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));
+  gap:16px;max-width:860px;margin:0 auto;
+}
+.dl-card{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--rs);
+  padding:28px;text-align:center;box-shadow:var(--card-shadow);transition:transform .15s;
+}
+.dl-card:hover{transform:translateY(-2px)}
+.dl-card .dl-icon{font-size:2rem;margin-bottom:12px}
+.dl-card h3{font-size:1.05rem;font-weight:600;margin-bottom:6px}
+.dl-card p{font-size:.85rem;color:var(--fg2);margin-bottom:16px}
+.dl-card .dl-btn{
+  display:inline-block;padding:8px 24px;border-radius:8px;font-weight:500;font-size:.88rem;
+  background:var(--accent-soft);color:var(--accent);transition:background .15s;
+}
+.dl-card .dl-btn:hover{background:color-mix(in srgb,var(--accent) 15%,transparent);text-decoration:none}
+
+/* ---- SOURCES ---- */
+.sources-list{
+  display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:700px;margin:0 auto;
+}
+.source-tag{
+  padding:6px 14px;border-radius:20px;font-size:.82rem;font-weight:500;
+  background:var(--accent-soft);color:var(--accent);border:1px solid color-mix(in srgb,var(--accent) 20%,transparent);
+}
+
+/* ---- FOOTER ---- */
+footer{
+  border-top:1px solid var(--border);padding:40px 20px;text-align:center;
+  color:var(--fg3);font-size:.85rem;
+}
+footer .footer-links{display:flex;gap:20px;justify-content:center;margin-bottom:12px;flex-wrap:wrap}
+footer a{color:var(--fg2)}
+
+/* ---- RESPONSIVE ---- */
+@media(max-width:640px){
+  nav .links span{display:none}
+  .hero{padding:50px 16px 40px}
+  .hero .ctas{flex-direction:column;align-items:center}
+  .btn{width:100%;max-width:280px;justify-content:center}
+  section{padding:40px 0}
+  .features-grid{grid-template-columns:1fr}
+  .download-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="wrap">
+    <div class="logo">DailyScope</div>
+    <div class="links">
+      <a href="#features"><span>Features</span></a>
+      <a href="#install"><span>Install</span></a>
+      <a href="#download"><span>Download</span></a>
+      <a href="https://github.com/VibeCritic/DailyScope" target="_blank">GitHub</a>
+      <button class="theme-btn" onclick="toggleTheme()" aria-label="Toggle theme">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <h1>DailyScope</h1>
+  <p class="tagline">AI-Powered Daily News Digest for Taiwan</p>
+  <p class="sub">13 sources + PTT + Google Trends &rarr; AI summary &rarr; LINE / Telegram / Discord<br>Fork, set secrets, done. Zero cost on GitHub Actions.</p>
+  <div class="ctas">
+    <a href="demo.html" class="btn btn-primary">Live Demo</a>
+    <a href="https://github.com/VibeCritic/DailyScope" class="btn btn-secondary" target="_blank">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61-.546-1.385-1.335-1.755-1.335-1.755-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.694.825.576C20.565 21.795 24 17.295 24 12c0-6.63-5.37-12-12-12"/></svg>
+      GitHub
+    </a>
+  </div>
+</div>
+
+<!-- SCREENSHOT -->
+<div class="screenshots">
+  <img src="screenshot.jpg" alt="DailyScope Dashboard">
+  <p class="caption">Dashboard with search, category filter, and dark mode support</p>
+</div>
+
+<!-- FEATURES -->
+<section id="features">
+  <div class="wrap">
+    <h2>Features</h2>
+    <p class="section-sub">Everything you need for a daily Taiwan news briefing</p>
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="icon">📡</div>
+        <h3>13 Taiwan Sources</h3>
+        <p>CNA, LTN, PTS, UDN, ETtoday, TVBS, SETN, Storm, TNL, TechNews and more with full-text extraction.</p>
+      </div>
+      <div class="feature-card">
+        <div class="icon">💬</div>
+        <h3>PTT Integration</h3>
+        <p>Hot boards, trending posts, and push score analysis from Taiwan's largest forum.</p>
+      </div>
+      <div class="feature-card">
+        <div class="icon">🔥</div>
+        <h3>Google Trends TW</h3>
+        <p>Daily trending searches and related queries via Google Trends Taiwan RSS + autocomplete.</p>
+      </div>
+      <div class="feature-card">
+        <div class="icon">🤖</div>
+        <h3>Multi-AI Support</h3>
+        <p>OpenAI, Claude, Gemini, Ollama (local), or no AI at all — keyword fallback works without any API key.</p>
+      </div>
+      <div class="feature-card">
+        <div class="icon">📱</div>
+        <h3>LINE / Telegram / Discord</h3>
+        <p>Push your daily digest to LINE (Taiwan essential), Telegram, Discord, or Email.</p>
+      </div>
+      <div class="feature-card">
+        <div class="icon">🔍</div>
+        <h3>Search & Filter</h3>
+        <p>Real-time keyword search + category filter chips. Press <kbd>/</kbd> to focus search instantly.</p>
+      </div>
+      <div class="feature-card">
+        <div class="icon">🌐</div>
+        <h3>i18n Summaries</h3>
+        <p>AI summaries in 繁體中文, English, or 日本語 — switch with one config line.</p>
+      </div>
+      <div class="feature-card">
+        <div class="icon">🔌</div>
+        <h3>Plugin System</h3>
+        <p>Drop a .py file in <code>plugins/</code> to add any custom news source. Auto-discovered, runs in parallel.</p>
+      </div>
+      <div class="feature-card">
+        <div class="icon">📡</div>
+        <h3>RSS / Atom Feed</h3>
+        <p>Subscribe via any RSS reader at <code>docs/feed.xml</code>. Works with Feedly, Inoreader, etc.</p>
+      </div>
+      <div class="feature-card">
+        <div class="icon">📊</div>
+        <h3>4 Output Formats</h3>
+        <p>HTML dashboard, Markdown report, JSON API, and Atom feed — all generated every run.</p>
+      </div>
+      <div class="feature-card">
+        <div class="icon">⚡</div>
+        <h3>Concurrent Fetching</h3>
+        <p>ThreadPoolExecutor crawls all sources in parallel. Full pipeline under 30 seconds.</p>
+      </div>
+      <div class="feature-card">
+        <div class="icon">🐳</div>
+        <h3>Docker + Actions</h3>
+        <p>One-line Docker deploy or zero-cost GitHub Actions. Fork → secrets → enable → done.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SOURCES -->
+<section style="padding-top:0">
+  <div class="wrap">
+    <h2>Supported Sources</h2>
+    <p class="section-sub">13 Taiwan RSS feeds + PTT + Google Trends, out of the box</p>
+    <div class="sources-list">
+      <span class="source-tag">中央社 CNA</span>
+      <span class="source-tag">自由時報 LTN</span>
+      <span class="source-tag">公視 PTS</span>
+      <span class="source-tag">聯合 UDN</span>
+      <span class="source-tag">ETtoday</span>
+      <span class="source-tag">中時電子報</span>
+      <span class="source-tag">TVBS</span>
+      <span class="source-tag">三立 SETN</span>
+      <span class="source-tag">風傳媒 Storm</span>
+      <span class="source-tag">關鍵評論網 TNL</span>
+      <span class="source-tag">科技新報 TechNews</span>
+      <span class="source-tag">PTT 熱門</span>
+      <span class="source-tag">Google 熱搜 TW</span>
+    </div>
+  </div>
+</section>
+
+<!-- INSTALL -->
+<section id="install" style="background:var(--bg2)">
+  <div class="wrap">
+    <h2>Get Started</h2>
+    <p class="section-sub">Three ways to run DailyScope — pick yours</p>
+    <div class="install-tabs">
+      <button class="tab-btn active" onclick="showTab('pip')">pip install</button>
+      <button class="tab-btn" onclick="showTab('actions')">GitHub Actions</button>
+      <button class="tab-btn" onclick="showTab('docker')">Docker</button>
+    </div>
+    <div class="tab-content active" id="tab-pip">
+      <div class="code-block">
+<span class="step"># Install</span>
+<span class="cmd">pip install dailyscope</span>
+
+<span class="step"># Run the full pipeline</span>
+<span class="cmd">dailyscope run --provider none</span>
+
+<span class="step"># With AI (pick one)</span>
+<span class="cmd">pip install 'dailyscope[openai]'</span>
+<span class="cmd">export DAILYSCOPE_AI_API_KEY=sk-...</span>
+<span class="cmd">dailyscope run --provider openai</span>
+      </div>
+    </div>
+    <div class="tab-content" id="tab-actions">
+      <div class="code-block">
+<span class="step">1. Fork this repo</span>
+<span class="comment">   github.com/VibeCritic/DailyScope &rarr; Fork</span>
+
+<span class="step">2. Add secrets</span>
+<span class="comment">   Settings &rarr; Secrets &rarr; Actions</span>
+<span class="comment">   DAILYSCOPE_AI_PROVIDER = openai</span>
+<span class="comment">   DAILYSCOPE_AI_API_KEY  = sk-...</span>
+
+<span class="step">3. Enable Actions</span>
+<span class="comment">   Actions tab &rarr; Enable workflows</span>
+
+<span class="step">4. Done!</span>
+<span class="comment">   Daily digest at 8:00 AM UTC+8</span>
+      </div>
+    </div>
+    <div class="tab-content" id="tab-docker">
+      <div class="code-block">
+<span class="step"># Clone & configure</span>
+<span class="cmd">git clone https://github.com/VibeCritic/DailyScope</span>
+<span class="cmd">cd DailyScope</span>
+<span class="cmd">cp .env.example .env</span>
+<span class="cmd">cp config/config.example.yaml config/config.yaml</span>
+
+<span class="step"># Edit .env and config.yaml, then run</span>
+<span class="cmd">docker compose up</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DOWNLOAD -->
+<section id="download">
+  <div class="wrap">
+    <h2>Download</h2>
+    <p class="section-sub">Multiple ways to get DailyScope</p>
+    <div class="download-grid">
+      <div class="dl-card">
+        <div class="dl-icon">🐍</div>
+        <h3>PyPI Package</h3>
+        <p>Install with pip. Requires Python 3.10+. Smallest footprint.</p>
+        <a class="dl-btn" href="https://pypi.org/project/dailyscope/" target="_blank">pip install dailyscope</a>
+      </div>
+      <div class="dl-card">
+        <div class="dl-icon">📦</div>
+        <h3>Standalone CLI</h3>
+        <p>Single .pyz file. No install needed — just Python 3.10+ on your machine.</p>
+        <a class="dl-btn" href="https://github.com/VibeCritic/DailyScope/releases" target="_blank">Download .pyz</a>
+      </div>
+      <div class="dl-card">
+        <div class="dl-icon">🧩</div>
+        <h3>Chrome Extension</h3>
+        <p>See today's Taiwan news digest in a popup. Reads from your DailyScope feed.</p>
+        <a class="dl-btn" href="https://github.com/VibeCritic/DailyScope/tree/main/browser-extension" target="_blank">Get Extension</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- API -->
+<section style="background:var(--bg2);padding:40px 0">
+  <div class="wrap" style="text-align:center">
+    <h2>API &amp; Feeds</h2>
+    <p class="section-sub">Integrate DailyScope into your workflow</p>
+    <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+      <a href="api/2026-12-22.json" class="btn btn-secondary" target="_blank">JSON API</a>
+      <a href="feed.xml" class="btn btn-secondary" target="_blank">Atom Feed</a>
+      <a href="archive.html" class="btn btn-secondary">Archive</a>
+      <a href="demo.html" class="btn btn-secondary">Dashboard Demo</a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-links">
+    <a href="https://github.com/VibeCritic/DailyScope" target="_blank">GitHub</a>
+    <a href="https://github.com/VibeCritic/DailyScope/issues" target="_blank">Issues</a>
+    <a href="feed.xml">RSS Feed</a>
+    <a href="https://github.com/VibeCritic/DailyScope/blob/main/LICENSE" target="_blank">MIT License</a>
+  </div>
+  <p>Made with &hearts; for Taiwan &#x1F1F9;&#x1F1FC;</p>
+  <p style="margin-top:4px">DailyScope &copy; 2026 &mdash; Open Source, Free Forever</p>
+</footer>
+
+<script>
+function toggleTheme(){
+  const r=document.documentElement;
+  const cur=r.getAttribute('data-theme');
+  const next=cur==='dark'?'light':'dark';
+  r.setAttribute('data-theme',next);
+  try{localStorage.setItem('ds-theme',next)}catch(e){}
+}
+try{const t=localStorage.getItem('ds-theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}
+
+function showTab(id){
+  document.querySelectorAll('.tab-content').forEach(e=>e.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(e=>e.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active');
+  event.target.classList.add('active');
+}
+</script>
+</body>
+</html>

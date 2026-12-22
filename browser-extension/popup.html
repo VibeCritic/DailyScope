@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="popup.css">
+  <title>DailyScope</title>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="12" x2="15" y2="15"/>
+      </svg>
+      <span class="title">DailyScope</span>
+    </div>
+    <time id="date"></time>
+  </header>
+
+  <main id="content">
+    <div id="loading" class="state">
+      <div class="spinner"></div>
+      <p>Loading today's digest...</p>
+    </div>
+    <div id="empty" class="state" hidden>
+      <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+        <path d="M4 22h16a2 2 0 002-2V4a2 2 0 00-2-2H8a2 2 0 00-2 2v16a2 2 0 01-2 2zm0 0a2 2 0 01-2-2v-9c0-1.1.9-2 2-2h2"/>
+        <line x1="10" y1="6" x2="16" y2="6"/><line x1="10" y1="10" x2="16" y2="10"/><line x1="10" y1="14" x2="13" y2="14"/>
+      </svg>
+      <p>No digest yet today</p>
+      <small>Check back after the daily run completes</small>
+    </div>
+    <div id="digest" hidden></div>
+  </main>
+
+  <footer>
+    <span>Powered by</span>
+    <a href="https://github.com/VibeCritic/DailyScope" target="_blank" rel="noopener">DailyScope</a>
+  </footer>
+
+  <script src="popup.js"></script>
+</body>
+</html>

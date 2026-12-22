@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DailyScope — 2026-12-22</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<link rel="alternate" type="application/atom+xml" title="DailyScope Feed" href="feed.xml">
+<style>
+:root {
+  --bg: #f8f9fc;
+  --surface: #fff;
+  --fg: #111827;
+  --fg2: #4b5563;
+  --fg3: #9ca3af;
+  --accent: #4f46e5;
+  --accent-soft: #eef2ff;
+  --accent-border: #c7d2fe;
+  --border: #e5e7eb;
+  --border2: #f3f4f6;
+  --sh: 0 1px 3px rgba(0,0,0,.06);
+  --sh2: 0 4px 6px -1px rgba(0,0,0,.07);
+  --r: 12px;
+  --rs: 8px;
+  --cat-pol: #ef4444; --cat-tech: #3b82f6; --cat-fin: #f59e0b; --cat-life: #10b981;
+  --cat-intl: #8b5cf6; --cat-ent: #ec4899; --cat-soc: #f97316; --cat-spt: #06b6d4;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0b0f1a; --surface: #111827; --fg: #f3f4f6; --fg2: #d1d5db; --fg3: #6b7280;
+    --accent: #818cf8; --accent-soft: #1e1b4b; --accent-border: #3730a3;
+    --border: #1f2937; --border2: #1a2332;
+    --sh: 0 1px 3px rgba(0,0,0,.3); --sh2: 0 4px 6px rgba(0,0,0,.3);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0b0f1a; --surface: #111827; --fg: #f3f4f6; --fg2: #d1d5db; --fg3: #6b7280;
+  --accent: #818cf8; --accent-soft: #1e1b4b; --accent-border: #3730a3;
+  --border: #1f2937; --border2: #1a2332;
+  --sh: 0 1px 3px rgba(0,0,0,.3); --sh2: 0 4px 6px rgba(0,0,0,.3);
+  color-scheme: dark;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--fg);font-family:'Inter','Noto Sans TC',-apple-system,sans-serif;line-height:1.65;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+.w{max-width:720px;margin:0 auto;padding:0 20px}
+/* Header */
+.hd{padding:48px 0 20px;text-align:center}
+.hd .logo{font-size:2.2rem;font-weight:800;letter-spacing:-.03em;display:flex;align-items:center;justify-content:center;gap:10px}
+.hd .ico{width:42px;height:42px;background:var(--accent);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.3rem;color:#fff;box-shadow:0 2px 8px rgba(79,70,229,.3)}
+.hd .logo span{color:var(--accent)}
+.hd .sub{color:var(--fg3);font-size:.95rem;margin-top:6px}
+/* Date nav */
+.date-nav{display:flex;align-items:center;justify-content:center;gap:16px;margin:16px 0 28px;font-size:.85rem}
+.date-nav a{padding:4px 12px;border:1px solid var(--border);border-radius:6px;font-weight:500;transition:all .15s}
+.date-nav a:hover{border-color:var(--accent-border);background:var(--accent-soft)}
+.date-nav .cur{font-weight:700;color:var(--fg)}
+/* Stats */
+.stats{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-bottom:24px}
+.chip{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:6px 16px;font-size:.82rem;font-weight:500;color:var(--fg2);display:flex;align-items:center;gap:6px;box-shadow:var(--sh)}
+.chip b{font-weight:700;color:var(--accent);font-size:.95rem}
+/* Search & Filter */
+.toolbar{margin-bottom:28px}
+.search-box{position:relative;margin-bottom:12px}
+.search-box input{width:100%;padding:10px 16px 10px 40px;border:1px solid var(--border);border-radius:var(--rs);background:var(--surface);color:var(--fg);font-size:.88rem;font-family:inherit;outline:none;transition:border-color .15s,box-shadow .15s}
+.search-box input:focus{border-color:var(--accent-border);box-shadow:0 0 0 3px var(--accent-soft)}
+.search-box input::placeholder{color:var(--fg3)}
+.search-box svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:18px;height:18px;color:var(--fg3);pointer-events:none}
+.search-box .clear{position:absolute;right:10px;top:50%;transform:translateY(-50%);width:20px;height:20px;border:none;background:var(--border);color:var(--fg2);border-radius:50%;cursor:pointer;font-size:.7rem;display:none;align-items:center;justify-content:center;line-height:1}
+.search-box .clear.show{display:flex}
+.filters{display:flex;gap:8px;flex-wrap:wrap}
+.fbtn{padding:4px 14px;border:1px solid var(--border);border-radius:16px;background:var(--surface);color:var(--fg2);font-size:.78rem;font-weight:500;cursor:pointer;transition:all .15s;font-family:inherit;white-space:nowrap}
+.fbtn:hover{border-color:var(--accent-border);background:var(--accent-soft)}
+.fbtn.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.fbtn .fdot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px;vertical-align:middle}
+.no-results{text-align:center;padding:48px 20px;color:var(--fg3);font-size:.9rem;display:none}
+.no-results svg{width:48px;height:48px;margin-bottom:12px;opacity:.4}
+/* Highlights */
+.hl{background:var(--accent-soft);border:1px solid var(--accent-border);border-radius:var(--r);padding:24px 28px;margin-bottom:36px;line-height:1.8;position:relative}
+.hl::before{content:'TODAY\'S HIGHLIGHTS';position:absolute;top:-10px;left:20px;background:var(--bg);padding:0 8px;font-size:.7rem;font-weight:600;letter-spacing:.08em;color:var(--accent)}
+/* Category */
+.cat{margin-bottom:32px}
+.cat-h{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.cat-h .dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.cat-h h2{font-size:1.1rem;font-weight:700}
+.cat-h .n{font-size:.78rem;color:var(--fg3);margin-left:auto}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--rs);padding:16px 20px;margin-bottom:8px;transition:all .15s;box-shadow:var(--sh)}
+.card:hover{border-color:var(--accent-border);box-shadow:var(--sh2);transform:translateY(-1px)}
+.card h3{font-size:.95rem;font-weight:600;line-height:1.4;margin-bottom:4px}
+.card h3 a{color:inherit}
+.card h3 a:hover{color:var(--accent)}
+.card .sm{color:var(--fg2);font-size:.85rem;line-height:1.5}
+.card .meta{display:flex;align-items:center;gap:12px;margin-top:10px;font-size:.78rem;color:var(--fg3);flex-wrap:wrap}
+.pill{display:inline-flex;align-items:center;gap:4px;padding:2px 10px;border-radius:10px;font-weight:600;font-size:.72rem}
+.p-hi{background:#dcfce7;color:#166534} .p-mi{background:#fef3c7;color:#92400e} .p-lo{background:var(--border2);color:var(--fg3)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .p-hi{background:#052e16;color:#86efac}:root:not([data-theme="light"]) .p-mi{background:#451a03;color:#fcd34d}:root:not([data-theme="light"]) .p-lo{background:#1f2937;color:#9ca3af}}
+:root[data-theme="dark"] .p-hi{background:#052e16;color:#86efac}:root[data-theme="dark"] .p-mi{background:#451a03;color:#fcd34d}:root[data-theme="dark"] .p-lo{background:#1f2937;color:#9ca3af}
+.tag{padding:2px 8px;border-radius:4px;background:var(--border2);font-size:.72rem;font-weight:500}
+mark{background:var(--accent-soft);color:var(--accent);border-radius:2px;padding:0 1px}
+/* Side grid */
+.sg{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:32px}
+@media(max-width:600px){.sg{grid-template-columns:1fr}}
+.sb{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:20px;box-shadow:var(--sh)}
+.sb h2{font-size:.95rem;font-weight:700;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.sb ol,.sb ul{list-style:none;counter-reset:item}
+.sb li{padding:8px 0;border-bottom:1px solid var(--border2);font-size:.85rem;color:var(--fg2);display:flex;align-items:baseline;gap:8px}
+.sb li:last-child{border-bottom:none}
+.sb ol li::before{counter-increment:item;content:counter(item);font-size:.7rem;font-weight:700;color:var(--accent);background:var(--accent-soft);width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+/* Footer */
+.ft{text-align:center;padding:32px 0 48px;border-top:1px solid var(--border);margin-top:24px;color:var(--fg3);font-size:.8rem}
+.ft-m{margin-top:8px;font-size:.72rem;opacity:.7}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<div class="w">
+  <div class="hd">
+    <div class="logo"><div class="ico">DS</div><div>Daily<span>Scope</span></div></div>
+    <div class="sub">2026-12-22</div>
+  </div>
+
+  <nav class="date-nav">
+    <a href="2026-12-21.html">&larr; 2026-12-21</a>
+    <span class="cur">2026-12-22</span>
+    
+    <a href="archive.html">Archive</a>
+  </nav>
+
+  <div class="stats">
+    
+    <div class="chip"><b>21</b> news</div>
+    <div class="chip"><b>7</b> categories</div>
+    <div class="chip"><b>10</b> trends</div>
+    <div class="chip"><b>8</b> PTT</div>
+  </div>
+
+  <div class="toolbar">
+    <div class="search-box">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="text" id="search" placeholder="Search news..." autocomplete="off">
+      <button class="clear" id="search-clear" aria-label="Clear">&times;</button>
+    </div>
+    <div class="filters" id="filters">
+      
+      <button class="fbtn active" data-cat="all">All</button>
+      
+      <button class="fbtn" data-cat="科技"><span class="fdot" style="background:var(--cat-tech)"></span>科技</button>
+      
+      <button class="fbtn" data-cat="政治"><span class="fdot" style="background:var(--cat-pol)"></span>政治</button>
+      
+      <button class="fbtn" data-cat="國際"><span class="fdot" style="background:var(--cat-intl)"></span>國際</button>
+      
+      <button class="fbtn" data-cat="財經"><span class="fdot" style="background:var(--cat-fin)"></span>財經</button>
+      
+      <button class="fbtn" data-cat="社會"><span class="fdot" style="background:var(--cat-soc)"></span>社會</button>
+      
+      <button class="fbtn" data-cat="生活"><span class="fdot" style="background:var(--cat-life)"></span>生活</button>
+      
+      <button class="fbtn" data-cat="體育"><span class="fdot" style="background:var(--cat-spt)"></span>體育</button>
+      
+    </div>
+  </div>
+
+  <div id="no-results" class="no-results">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+    <div>No matching news found</div>
+  </div>
+
+  <section class="hl" id="highlights">
+    台積電宣布 2 奈米製程量產時程提前至 2025 年第二季，帶動半導體類股走強。行政院通過《數位信任法》草案，建立 AI 治理框架。中央氣象署發布東北季風特報，北部降溫至 14 度。日本首相訪台引發國際關注，中方表示強烈不滿。
+  </section>
+
+  
+  <section class="cat" data-category="科技">
+    <div class="cat-h">
+      <div class="dot" style="background:var(--cat-tech)"></div>
+      <h2>科技</h2>
+      <span class="n">3</span>
+    </div>
+    
+    <div class="card" data-title="台積電 2 奈米製程量產時程提前" data-summary="2 奈米量產提前至明年 Q2，產能將優先供應蘋果與高通" data-sources="中央社 科技新報">
+      <h3>台積電 2 奈米製程量產時程提前</h3>
+      <div class="sm">2 奈米量產提前至明年 Q2，產能將優先供應蘋果與高通</div>
+      <div class="meta">
+        <span class="pill p-hi">
+          &#x25B2; 9/10
+        </span>
+        <span class="tag">中央社</span><span class="tag">科技新報</span>
+      </div>
+    </div>
+    
+    <div class="card" data-title="Google DeepMind 發布 Gemini 3.0" data-summary="新模型在推理能力上大幅超越前代，開放 API 存取" data-sources="科技新報 自由時報">
+      <h3>Google DeepMind 發布 Gemini 3.0</h3>
+      <div class="sm">新模型在推理能力上大幅超越前代，開放 API 存取</div>
+      <div class="meta">
+        <span class="pill p-hi">
+          &#x25B2; 8/10
+        </span>
+        <span class="tag">科技新報</span><span class="tag">自由時報</span>
+      </div>
+    </div>
+    
+    <div class="card" data-title="台灣數位身分證明年全面上線" data-summary="內政部宣布數位身分證將於明年第一季全國推行" data-sources="中央社">
+      <h3>台灣數位身分證明年全面上線</h3>
+      <div class="sm">內政部宣布數位身分證將於明年第一季全國推行</div>
+      <div class="meta">
+        <span class="pill p-hi">
+          &#x25B2; 7/10
+        </span>
+        <span class="tag">中央社</span>
+      </div>
+    </div>
+    
+  </section>
+  
+  <section class="cat" data-category="政治">
+    <div class="cat-h">
+      <div class="dot" style="background:var(--cat-pol)"></div>
+      <h2>政治</h2>
+      <span class="n">3</span>
+    </div>
+    
+    <div class="card" data-title="行政院通過《數位信任法》草案" data-summary="草案建立 AI 治理框架，要求高風險 AI 系統須通過認證" data-sources="中央社 自由時報">
+      <h3>行政院通過《數位信任法》草案</h3>
+      <div class="sm">草案建立 AI 治理框架，要求高風險 AI 系統須通過認證</div>
+      <div class="meta">
+        <span class="pill p-hi">
+          &#x25B2; 9/10
+        </span>
+        <span class="tag">中央社</span><span class="tag">自由時報</span>
+      </div>
+    </div>
+    
+    <div class="card" data-title="立法院三讀通過再生能源修正案" data-summary="2030 年再生能源占比目標提高至 30%" data-sources="公視新聞 聯合新聞網">
+      <h3>立法院三讀通過再生能源修正案</h3>
+      <div class="sm">2030 年再生能源占比目標提高至 30%</div>
+      <div class="meta">
+        <span class="pill p-hi">
+          &#x25B2; 7/10
+        </span>
+        <span class="tag">公視新聞</span><span class="tag">聯合新聞網</span>
+      </div>
+    </div>
+    
+    <div class="card" data-title="2026 地方選舉民調出爐" data-summary="六都市長滿意度調查結果公布，台北市長支持度領先" data-sources="TVBS ETtoday">
+      <h3>2026 地方選舉民調出爐</h3>
+      <div class="sm">六都市長滿意度調查結果公布，台北市長支持度領先</div>
+      <div class="meta">
+        <span class="pill p-mi">
+          &#x25CF; 6/10
+        </span>
+        <span class="tag">TVBS</span><span class="tag">ETtoday</span>
+      </div>
+    </div>
+    
+  </section>
+  
+  <section class="cat" data-category="國際">
+    <div class="cat-h">
+      <div class="dot" style="background:var(--cat-intl)"></div>
+      <h2>國際</h2>
+      <span class="n">3</span>
+    </div>
+    
+    <div class="card" data-title="日本首相歷史性訪台" data-summary="日本首相以私人行程名義訪台，雙方討論半導體合作" data-sources="中央社 自由時報 公視新聞">
+      <h3>日本首相歷史性訪台</h3>
+      <div class="sm">日本首相以私人行程名義訪台，雙方討論半導體合作</div>
+      <div class="meta">
+        <span class="pill p-hi">
+          &#x25B2; 10/10
+        </span>
+        <span class="tag">中央社</span><span class="tag">自由時報</span><span class="tag">公視新聞</span>
+      </div>
+    </div>
+    
+    <div class="card" data-title="歐盟宣布碳邊境稅正式實施" data-summary="台灣出口商需申報碳排放量，預估影響年出口額 200 億" data-sources="中央社">
+      <h3>歐盟宣布碳邊境稅正式實施</h3>
+      <div class="sm">台灣出口商需申報碳排放量，預估影響年出口額 200 億</div>
+      <div class="meta">
+        <span class="pill p-hi">
+          &#x25B2; 8/10
+        </span>
+        <span class="tag">中央社</span>
+      </div>
+    </div>
+    
+    <div class="card" data-title="美聯準會維持利率不變" data-summary="Fed 暗示明年可能降息兩次，美股小幅上漲" data-sources="聯合新聞網 ETtoday">
+      <h3>美聯準會維持利率不變</h3>
+      <div class="sm">Fed 暗示明年可能降息兩次，美股小幅上漲</div>
+      <div class="meta">
+        <span class="pill p-hi">
+          &#x25B2; 7/10
+        </span>
+        <span class="tag">聯合新聞網</span><span class="tag">ETtoday</span>
+      </div>
+    </div>
+    
+  </section>
+  
+  <section class="cat" data-category="財經">
+    <div class="cat-h">
+      <div class="dot" style="background:var(--cat-fin)"></div>
+      <h2>財經</h2>
+      <span class="n">3</span>
+    </div>
+    
+    <div class="card" data-title="台股突破兩萬點" data-summary="半導體股帶動指數創歷史新高，外資連續買超" data-sources="聯合新聞網 中時電子報">
+      <h3>台股突破兩萬點</h3>
+      <div class="sm">半導體股帶動指數創歷史新高，外資連續買超</div>
+      <div class="meta">
+        <span class="pill p-hi">
+          &#x25B2; 9/10
+        </span>
+        <span class="tag">聯合新聞網</span><span class="tag">中時電子報</span>
+      </div>
+    </div>
+    
+    <div class="card" data-title="央行宣布升息半碼" data-summary="重貼現率升至 2.25%，房貸族每月多繳約 500 元" data-sources="中央社 自由時報">
+      <h3>央行宣布升息半碼</h3>
+      <div class="sm">重貼現率升至 2.25%，房貸族每月多繳約 500 元</div>
+      <div class="meta">
+        <span class="pill p-hi">
+          &#x25B2; 8/10
+        </span>
+        <span class="tag">中央社</span><span class="tag">自由時報</span>
+      </div>
+    </div>
+    
+    <div class="card" data-title="新台幣匯率創五年新低" data-summary="新台幣兌美元貶破 33 元，央行進場調節" data-sources="聯合新聞網">
+      <h3>新台幣匯率創五年新低</h3>
+      <div class="sm">新台幣兌美元貶破 33 元，央行進場調節</div>
+      <div class="meta">
+        <span class="pill p-hi">
+          &#x25B2; 7/10
+        </span>
+        <span class="tag">聯合新聞網</span>
+      </div>
+    </div>
+    
+  </section>
+  
+  <section class="cat" data-category="社會">
+    <div class="cat-h">
+      <div class="dot" style="background:var(--cat-soc)"></div>
+      <h2>社會</h2>
+      <span class="n">3</span>
+    </div>
+    
+    <div class="card" data-title="中央氣象署發布東北季風特報" data-summary="北部降溫至 14 度，山區可能出現降雪" data-sources="中央社 ETtoday">
+      <h3>中央氣象署發布東北季風特報</h3>
+      <div class="sm">北部降溫至 14 度，山區可能出現降雪</div>
+      <div class="meta">
+        <span class="pill p-hi">
+          &#x25B2; 7/10
+        </span>
+        <span class="tag">中央社</span><span class="tag">ETtoday</span>
+      </div>
+    </div>
+    
+    <div class="card" data-title="國道追撞事故造成 5 人傷" data-summary="國一南下路段連環追撞，警方提醒注意行車安全" data-sources="三立新聞">
+      <h3>國道追撞事故造成 5 人傷</h3>
+      <div class="sm">國一南下路段連環追撞，警方提醒注意行車安全</div>
+      <div class="meta">
+        <span class="pill p-mi">
+          &#x25CF; 5/10
+        </span>
+        <span class="tag">三立新聞</span>
+      </div>
+    </div>
+    
+    <div class="card" data-title="警方破獲大型詐騙機房" data-summary="逮捕 30 人、查扣贓款逾 2 億，受害者遍及全台" data-sources="TVBS 三立新聞">
+      <h3>警方破獲大型詐騙機房</h3>
+      <div class="sm">逮捕 30 人、查扣贓款逾 2 億，受害者遍及全台</div>
+      <div class="meta">
+        <span class="pill p-mi">
+          &#x25CF; 6/10
+        </span>
+        <span class="tag">TVBS</span><span class="tag">三立新聞</span>
+      </div>
+    </div>
+    
+  </section>
+  
+  <section class="cat" data-category="生活">
+    <div class="cat-h">
+      <div class="dot" style="background:var(--cat-life)"></div>
+      <h2>生活</h2>
+      <span class="n">3</span>
+    </div>
+    
+    <div class="card" data-title="全台 YouBike 單日騎乘量破紀錄" data-summary="單日騎乘突破 120 萬次，台北市占六成" data-sources="公視新聞">
+      <h3>全台 YouBike 單日騎乘量破紀錄</h3>
+      <div class="sm">單日騎乘突破 120 萬次，台北市占六成</div>
+      <div class="meta">
+        <span class="pill p-mi">
+          &#x25CF; 5/10
+        </span>
+        <span class="tag">公視新聞</span>
+      </div>
+    </div>
+    
+    <div class="card" data-title="台鐵新自強號加開春節班次" data-summary="春節疏運加開 120 班次，12/25 開放訂票" data-sources="中央社 聯合新聞網">
+      <h3>台鐵新自強號加開春節班次</h3>
+      <div class="sm">春節疏運加開 120 班次，12/25 開放訂票</div>
+      <div class="meta">
+        <span class="pill p-mi">
+          &#x25CF; 5/10
+        </span>
+        <span class="tag">中央社</span><span class="tag">聯合新聞網</span>
+      </div>
+    </div>
+    
+    <div class="card" data-title="全聯、家樂福宣布跨年促銷" data-summary="量販店祭出年終特賣，部分商品下殺三折" data-sources="ETtoday">
+      <h3>全聯、家樂福宣布跨年促銷</h3>
+      <div class="sm">量販店祭出年終特賣，部分商品下殺三折</div>
+      <div class="meta">
+        <span class="pill p-mi">
+          &#x25CF; 4/10
+        </span>
+        <span class="tag">ETtoday</span>
+      </div>
+    </div>
+    
+  </section>
+  
+  <section class="cat" data-category="體育">
+    <div class="cat-h">
+      <div class="dot" style="background:var(--cat-spt)"></div>
+      <h2>體育</h2>
+      <span class="n">3</span>
+    </div>
+    
+    <div class="card" data-title="中華職棒明星賽陣容公布" data-summary="人氣票選結果出爐，林立領銜先發打線" data-sources="ETtoday 三立新聞">
+      <h3>中華職棒明星賽陣容公布</h3>
+      <div class="sm">人氣票選結果出爐，林立領銜先發打線</div>
+      <div class="meta">
+        <span class="pill p-mi">
+          &#x25CF; 6/10
+        </span>
+        <span class="tag">ETtoday</span><span class="tag">三立新聞</span>
+      </div>
+    </div>
+    
+    <div class="card" data-title="台灣拳擊選手奪亞錦賽金牌" data-summary="陳念琴在女子 66 公斤級決賽擊敗日本選手" data-sources="中央社">
+      <h3>台灣拳擊選手奪亞錦賽金牌</h3>
+      <div class="sm">陳念琴在女子 66 公斤級決賽擊敗日本選手</div>
+      <div class="meta">
+        <span class="pill p-hi">
+          &#x25B2; 7/10
+        </span>
+        <span class="tag">中央社</span>
+      </div>
+    </div>
+    
+    <div class="card" data-title="NBA 聖誕大戰賽程公布" data-summary="湖人對塞爾提克領銜五場比賽，備受球迷期待" data-sources="ETtoday">
+      <h3>NBA 聖誕大戰賽程公布</h3>
+      <div class="sm">湖人對塞爾提克領銜五場比賽，備受球迷期待</div>
+      <div class="meta">
+        <span class="pill p-mi">
+          &#x25CF; 5/10
+        </span>
+        <span class="tag">ETtoday</span>
+      </div>
+    </div>
+    
+  </section>
+  
+
+  
+  <div class="sg" id="side-grid">
+    
+    <div class="sb"><h2>🔥 Trends</h2><ol><li>台積電 2nm</li><li>日本首相訪台</li><li>數位信任法</li><li>央行升息</li><li>聖誕節活動</li><li>寒流</li><li>跨年晚會</li><li>Gemini 3.0</li><li>春節訂票</li><li>台股兩萬點</li></ol></div>
+    
+    
+    <div class="sb"><h2>💬 PTT Hot</h2><ul><li>[Gossiping] 日本首相來台灣了！！歷史性的一刻</li><li>[Stock] 台積電法說會懶人包：2nm 提前量產</li><li>[Lifeismoney] 聖誕節各大餐廳優惠整理</li><li>[Baseball] 明星賽先發投票結果公布</li><li>[Tech_Job] 2027 年科技業薪資調查</li><li>[home-sale] 央行升息對房貸影響計算</li><li>[car] 特斯拉 Model Y 改款實測心得</li><li>[movie] 2026 年度電影排行你選哪部</li></ul></div>
+    
+  </div>
+  
+
+  <div class="ft">
+    <p>Powered by <a href="https://github.com/VibeCritic/DailyScope">DailyScope</a> &middot; <a href="feed.xml">RSS Feed</a></p>
+    <div class="ft-m">gpt-4o-mini &middot; 2026-12-22T08:00:00 &middot; &copy; 2026</div>
+  </div>
+</div>
+<script>
+(function(){
+  var input = document.getElementById('search');
+  var clearBtn = document.getElementById('search-clear');
+  var filtersEl = document.getElementById('filters');
+  var noResults = document.getElementById('no-results');
+  var highlights = document.getElementById('highlights');
+  var sideGrid = document.getElementById('side-grid');
+  var cats = document.querySelectorAll('.cat');
+  var activeCat = 'all';
+
+  function applyFilters() {
+    var q = input.value.trim().toLowerCase();
+    clearBtn.classList.toggle('show', q.length > 0);
+    var anyVisible = false;
+
+    for (var i = 0; i < cats.length; i++) {
+      var sec = cats[i];
+      var catName = sec.getAttribute('data-category');
+      var catHidden = activeCat !== 'all' && catName !== activeCat;
+      var cards = sec.querySelectorAll('.card');
+      var catVisible = 0;
+
+      for (var j = 0; j < cards.length; j++) {
+        var card = cards[j];
+        if (catHidden) {
+          card.classList.add('hidden');
+          continue;
+        }
+        var text = (card.getAttribute('data-title') + ' ' +
+                    card.getAttribute('data-summary') + ' ' +
+                    card.getAttribute('data-sources')).toLowerCase();
+        var match = !q || text.indexOf(q) !== -1;
+        card.classList.toggle('hidden', !match);
+        if (match) catVisible++;
+      }
+
+      sec.classList.toggle('hidden', catHidden || catVisible === 0);
+      if (!catHidden && catVisible > 0) anyVisible = true;
+
+      var counter = sec.querySelector('.n');
+      if (counter && !catHidden) {
+        counter.textContent = q ? catVisible : cards.length;
+      }
+    }
+
+    var filtering = q || activeCat !== 'all';
+    if (highlights) highlights.classList.toggle('hidden', filtering && !anyVisible);
+    noResults.style.display = anyVisible || !filtering ? 'none' : 'block';
+    if (sideGrid) sideGrid.classList.toggle('hidden', activeCat !== 'all' && !anyVisible);
+  }
+
+  input.addEventListener('input', applyFilters);
+  clearBtn.addEventListener('click', function() {
+    input.value = '';
+    applyFilters();
+    input.focus();
+  });
+
+  filtersEl.addEventListener('click', function(e) {
+    var btn = e.target.closest('.fbtn');
+    if (!btn) return;
+    filtersEl.querySelectorAll('.fbtn').forEach(function(b) { b.classList.remove('active'); });
+    btn.classList.add('active');
+    activeCat = btn.getAttribute('data-cat');
+    applyFilters();
+  });
+
+  document.addEventListener('keydown', function(e) {
+    if (e.key === '/' && document.activeElement !== input) {
+      e.preventDefault();
+      input.focus();
+    }
+    if (e.key === 'Escape' && document.activeElement === input) {
+      input.value = '';
+      input.blur();
+      applyFilters();
+    }
+  });
+})();
+</script>
+</body>
+</html>

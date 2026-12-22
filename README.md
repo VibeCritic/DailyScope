@@ -11,8 +11,11 @@ generate AI-summarized daily briefings, and push to LINE / Telegram / Discord.
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Tests](https://img.shields.io/badge/Tests-40_passed-brightgreen?logo=pytest&logoColor=white)](#)
 [![GitHub Actions](https://img.shields.io/badge/Automation-GitHub_Actions-2088FF?logo=github-actions&logoColor=white)](https://github.com/features/actions)
+[![PyPI](https://img.shields.io/badge/PyPI-dailyscope-blue?logo=pypi&logoColor=white)](https://pypi.org/project/dailyscope/)
+[![Chrome Extension](https://img.shields.io/badge/Chrome-Extension-4285F4?logo=googlechrome&logoColor=white)](#chrome-extension)
+[![Standalone](https://img.shields.io/badge/Standalone-9.4MB_pyz-green)](#standalone-no-install)
 
-[English](#what-is-dailyscope) · [繁體中文](README_zh-TW.md)
+[English](#what-is-dailyscope) · [繁體中文](README_zh-TW.md) · [Live Demo](https://vibecritic.github.io/DailyScope/)
 
 <img src="docs/screenshot.jpg" alt="DailyScope Dashboard" width="600">
 <br><sub>Light mode · Dark mode auto-adapts to your system preference</sub>
@@ -137,16 +140,56 @@ DailyScope is an open-source news aggregation and AI summarization system. It cr
 └───────────────────────────────────────────────────────┘
 ```
 
-## Local Usage
+## Install
 
-### Install
+### pip (recommended)
 
 ```bash
-pip install -e .
+pip install dailyscope
 
 # With AI provider:
-pip install -e ".[openai]"      # or [anthropic], [google], [all-ai]
+pip install "dailyscope[openai]"    # or [anthropic], [google], [all-ai]
 ```
+
+### Standalone (no install)
+
+Download a single 9 MB file — just needs Python 3.10+:
+
+```bash
+# Download latest .pyz
+curl -LO https://github.com/VibeCritic/DailyScope/releases/latest/download/dailyscope.pyz
+
+# Run directly
+python dailyscope.pyz run --dry-run
+python dailyscope.pyz sources
+```
+
+### One-line install script
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/VibeCritic/DailyScope/main/scripts/install.sh | bash
+```
+
+### Docker
+
+```bash
+cp .env.example .env
+cp config/config.example.yaml config/config.yaml
+docker compose up
+```
+
+## Chrome Extension
+
+Browse your daily digest right from the browser toolbar.
+
+1. Download the `browser-extension/` folder
+2. Open `chrome://extensions` → Enable Developer mode
+3. Click "Load unpacked" → select the folder
+4. Click the DailyScope icon to see today's news
+
+The extension fetches from the GitHub Pages JSON API and works offline with cached data.
+
+## Usage
 
 ### Run
 
@@ -179,17 +222,6 @@ python -m dailyscope preview
 export DAILYSCOPE_AI_PROVIDER=openai
 export DAILYSCOPE_AI_API_KEY=sk-...
 export DAILYSCOPE_LINE_TOKEN=your-line-token
-```
-
-## Docker
-
-```bash
-# Copy and edit config
-cp .env.example .env
-cp config/config.example.yaml config/config.yaml
-
-# Run
-docker compose up
 ```
 
 ## Configuration

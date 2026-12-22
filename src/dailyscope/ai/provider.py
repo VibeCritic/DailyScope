@@ -46,7 +46,10 @@ class OpenAIProvider(AIProvider):
         return CompletionResult(
             text=choice.message.content or "",
             model=resp.model,
-            usage={"prompt_tokens": resp.usage.prompt_tokens, "completion_tokens": resp.usage.completion_tokens},
+            usage={
+                "prompt_tokens": resp.usage.prompt_tokens,
+                "completion_tokens": resp.usage.completion_tokens,
+            },
         )
 
 
@@ -73,7 +76,10 @@ class AnthropicProvider(AIProvider):
         return CompletionResult(
             text=text,
             model=resp.model,
-            usage={"input_tokens": resp.usage.input_tokens, "output_tokens": resp.usage.output_tokens},
+            usage={
+                "input_tokens": resp.usage.input_tokens,
+                "output_tokens": resp.usage.output_tokens,
+            },
         )
 
 

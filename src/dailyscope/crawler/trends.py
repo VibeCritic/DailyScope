@@ -8,7 +8,6 @@ import xml.etree.ElementTree as ET
 from dataclasses import dataclass, field
 from datetime import datetime
 from email.utils import parsedate_to_datetime
-from typing import Optional
 
 import requests
 
@@ -30,7 +29,7 @@ class NewsRef:
 class TrendItem:
     keyword: str
     approx_traffic: str
-    published: Optional[datetime]
+    published: datetime | None
     news_refs: list[NewsRef] = field(default_factory=list)
     related_terms: list[str] = field(default_factory=list)
 

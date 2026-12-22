@@ -3,9 +3,9 @@
 from __future__ import annotations
 
 import time
+from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import datetime
-from typing import Callable, Optional
 
 import requests
 from bs4 import BeautifulSoup
@@ -145,13 +145,19 @@ TAIWAN_SOURCES: list[RSSSource] = [
     RSSSource("pts", "公視新聞 PTS", "https://news.pts.org.tw/xml/newsfeed.xml", "atom", _extract_pts),
     RSSSource("udn", "聯合新聞網 UDN", "https://udn.com/rssfeed/news/1/1", "rss2", _extract_udn),
     RSSSource("ettoday", "ETtoday", "https://feeds.feedburner.com/ettoday/health", "rss2", _extract_ettoday),
-    RSSSource("chinatimes", "中時電子報", "https://www.chinatimes.com/rss/realtimenews.xml", "rss2", _extract_chinatimes),
+    RSSSource(
+        "chinatimes", "中時電子報",
+        "https://www.chinatimes.com/rss/realtimenews.xml", "rss2", _extract_chinatimes,
+    ),
     RSSSource("tvbs", "TVBS", "https://news.tvbs.com.tw/rss/realtime.xml", "rss2", _extract_tvbs),
     RSSSource("setn", "三立新聞 SETN", "https://www.setn.com/rss/newarticle.aspx", "rss2", _extract_setn),
     RSSSource("storm", "風傳媒 Storm", "https://www.storm.mg/feeds/rss/all", "rss2", _extract_storm),
     RSSSource("tnl", "關鍵評論網 TNL", "https://feeds.feedburner.com/TheNewsLens", "rss2", _extract_tnl),
     RSSSource("technews", "科技新報 TechNews", "https://feeds.feedburner.com/technews/NeoO", "rss2", _extract_technews),
-    RSSSource("cna_world", "中央社國際 CNA Intl", "https://feeds.feedburner.com/rsscna/international", "rss2", _extract_cna),
+    RSSSource(
+        "cna_world", "中央社國際 CNA Intl",
+        "https://feeds.feedburner.com/rsscna/international", "rss2", _extract_cna,
+    ),
     RSSSource("ltn_tech", "自由時報科技 LTN Tech", "https://news.ltn.com.tw/rss/technology.xml", "rss2", _extract_ltn),
 ]
 
@@ -168,7 +174,7 @@ class Article:
     link: str
     source: str
     source_code: str
-    published: Optional[datetime]
+    published: datetime | None
     content: str
     summary: str = ""
 

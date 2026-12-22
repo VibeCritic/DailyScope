@@ -1,0 +1,10 @@
+services:
+  dailyscope:
+    build: .
+    volumes:
+      - ./data:/app/data
+      - ./docs:/app/docs
+      - ./config:/app/config
+    env_file:
+      - .env
+    restart: "no"

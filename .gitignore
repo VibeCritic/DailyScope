@@ -1,0 +1,22 @@
+# Data
+data/
+*.pyc
+__pycache__/
+*.egg-info/
+dist/
+build/
+
+# Config with secrets
+config/config.yaml
+.env
+
+# Pytest cache
+.pytest_cache/
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db

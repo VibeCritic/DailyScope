@@ -1,0 +1,81 @@
+# Taiwan news sources — enabled by default
+# Add or remove sources here to customize your digest
+
+sources:
+  - code: cna
+    name: "中央社 CNA"
+    feed_url: "https://feeds.feedburner.com/rsscna/politics"
+    feed_type: rss2
+    category: general
+
+  - code: ltn
+    name: "自由時報 LTN"
+    feed_url: "https://news.ltn.com.tw/rss/all.xml"
+    feed_type: rss2
+    category: general
+
+  - code: pts
+    name: "公視新聞 PTS"
+    feed_url: "https://news.pts.org.tw/xml/newsfeed.xml"
+    feed_type: atom
+    category: general
+
+  - code: udn
+    name: "聯合新聞網 UDN"
+    feed_url: "https://udn.com/rssfeed/news/1/1"
+    feed_type: rss2
+    category: general
+
+  - code: ettoday
+    name: "ETtoday"
+    feed_url: "https://feeds.feedburner.com/ettoday/health"
+    feed_type: rss2
+    category: general
+
+  - code: chinatimes
+    name: "中時電子報"
+    feed_url: "https://www.chinatimes.com/rss/realtimenews.xml"
+    feed_type: rss2
+    category: general
+
+  - code: tvbs
+    name: "TVBS"
+    feed_url: "https://news.tvbs.com.tw/rss/realtime.xml"
+    feed_type: rss2
+    category: general
+
+  - code: setn
+    name: "三立新聞 SETN"
+    feed_url: "https://www.setn.com/rss/newarticle.aspx"
+    feed_type: rss2
+    category: general
+
+  - code: storm
+    name: "風傳媒 Storm"
+    feed_url: "https://www.storm.mg/feeds/rss/all"
+    feed_type: rss2
+    category: opinion
+
+  - code: tnl
+    name: "關鍵評論網 TNL"
+    feed_url: "https://feeds.feedburner.com/TheNewsLens"
+    feed_type: rss2
+    category: opinion
+
+  - code: technews
+    name: "科技新報 TechNews"
+    feed_url: "https://feeds.feedburner.com/technews/NeoO"
+    feed_type: rss2
+    category: tech
+
+  - code: cna_world
+    name: "中央社國際 CNA Intl"
+    feed_url: "https://feeds.feedburner.com/rsscna/international"
+    feed_type: rss2
+    category: international
+
+  - code: ltn_tech
+    name: "自由時報科技 LTN Tech"
+    feed_url: "https://news.ltn.com.tw/rss/technology.xml"
+    feed_type: rss2
+    category: tech

@@ -1,0 +1,53 @@
+# DailyScope Configuration
+# Copy this file to config/config.yaml and customize
+
+ai:
+  # Supported: openai, anthropic, gemini, ollama, none
+  # Set via env: DAILYSCOPE_AI_PROVIDER, DAILYSCOPE_AI_API_KEY, DAILYSCOPE_AI_MODEL
+  provider: "none"
+  model: ""
+  api_key: ""
+  base_url: ""  # For Ollama: http://localhost:11434
+  temperature: 0.3
+  max_tokens: 2000
+  language: "zh-TW"
+
+crawler:
+  rss_limit: 15        # Articles per RSS source
+  ptt_boards: 10       # Number of PTT hot boards
+  ptt_per_board: 5     # Articles per PTT board
+  trends_limit: 20     # Google Trends keywords
+  request_delay: 1.0   # Seconds between requests
+  request_timeout: 15
+  enable_ptt: true
+  enable_trends: true
+
+output:
+  markdown: true
+  dashboard: true
+  json: true            # Structured JSON (data/latest.json)
+  rss_feed: true        # Atom feed (docs/feed.xml) — others can subscribe
+  data_dir: "data"
+  docs_dir: "docs"
+
+notify:
+  # LINE Notify (get token: https://notify-bot.line.me/my/)
+  # Set via env: DAILYSCOPE_LINE_TOKEN
+  line_token: ""
+
+  # Telegram Bot
+  # Set via env: DAILYSCOPE_TELEGRAM_BOT_TOKEN, DAILYSCOPE_TELEGRAM_CHAT_ID
+  telegram_bot_token: ""
+  telegram_chat_id: ""
+
+  # Discord Webhook
+  # Set via env: DAILYSCOPE_DISCORD_WEBHOOK
+  discord_webhook_url: ""
+
+  # Email (SMTP)
+  # Set via env: DAILYSCOPE_EMAIL_USER, DAILYSCOPE_EMAIL_PASS
+  email_smtp_host: ""
+  email_smtp_port: 587
+  email_username: ""
+  email_password: ""
+  email_to: ""

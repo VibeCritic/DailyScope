@@ -1,0 +1,53 @@
+name: Daily News Digest
+
+on:
+  schedule:
+    # Run at 08:00 UTC+8 (00:00 UTC) every day
+    - cron: '0 0 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+jobs:
+  digest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+
+      - name: Install dependencies
+        run: |
+          pip install -r requirements.txt
+          pip install .
+
+      - name: Run DailyScope pipeline
+        env:
+          DAILYSCOPE_AI_PROVIDER: ${{ secrets.DAILYSCOPE_AI_PROVIDER }}
+          DAILYSCOPE_AI_API_KEY: ${{ secrets.DAILYSCOPE_AI_API_KEY }}
+          DAILYSCOPE_AI_MODEL: ${{ secrets.DAILYSCOPE_AI_MODEL }}
+          DAILYSCOPE_LINE_TOKEN: ${{ secrets.DAILYSCOPE_LINE_TOKEN }}
+          DAILYSCOPE_TELEGRAM_BOT_TOKEN: ${{ secrets.DAILYSCOPE_TELEGRAM_BOT_TOKEN }}
+          DAILYSCOPE_TELEGRAM_CHAT_ID: ${{ secrets.DAILYSCOPE_TELEGRAM_CHAT_ID }}
+          DAILYSCOPE_DISCORD_WEBHOOK: ${{ secrets.DAILYSCOPE_DISCORD_WEBHOOK }}
+        run: python -m dailyscope run --config config/config.example.yaml
+
+      - name: Commit and push data
+        run: |
+          git config user.name "DailyScope Bot"
+          git config user.email "bot@dailyscope"
+          git add data/ docs/
+          git diff --staged --quiet || git commit -m "📰 Daily digest $(date +%Y-%m-%d)"
+          git push
+
+      - name: Deploy to GitHub Pages
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./docs

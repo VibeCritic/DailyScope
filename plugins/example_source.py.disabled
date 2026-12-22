@@ -1,0 +1,29 @@
+"""Example plugin — rename to .py to activate.
+
+A plugin is any .py file in ``plugins/`` with a ``crawl()`` function.
+It runs alongside the built-in sources during the fetch stage.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from datetime import datetime
+
+# Reuse the project's Article type
+from dailyscope.crawler.rss import Article
+
+
+def crawl(limit: int = 10, **kwargs) -> list[Article]:
+    """Return a list of articles from your custom source.
+
+    This example is a no-op. Replace with your own RSS, API, or scraper logic.
+    """
+    # Example:
+    # import requests
+    # resp = requests.get("https://example.com/api/news")
+    # return [
+    #     Article(title=item["title"], link=item["url"],
+    #             source="My Source", source_code="mysrc")
+    #     for item in resp.json()[:limit]
+    # ]
+    return []

@@ -1,0 +1,28 @@
+name: Feature Request
+description: Suggest a new feature or improvement
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: What would you like?
+      placeholder: Describe the feature...
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives you've considered
+      placeholder: Any workarounds or other approaches...
+  - type: dropdown
+    id: category
+    attributes:
+      label: Category
+      options:
+        - New news source
+        - New notification channel
+        - AI / summarization
+        - Dashboard / UI
+        - Plugin system
+        - Deployment / CI
+        - Other

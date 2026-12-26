@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 import time
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -10,7 +11,9 @@ from datetime import datetime
 import requests
 from bs4 import BeautifulSoup
 
-from .base import FeedItem, fetch, parse_feed, strip_html
+from .base import FeedCache, FeedItem, fetch, parse_feed, strip_html
+
+logger = logging.getLogger("dailyscope")
 
 
 @dataclass
@@ -177,10 +180,25 @@ class Article:
     published: datetime | None
     content: str
     summary: str = ""
+    published_raw: str = ""
 
 
-def fetch_feed_items(source: RSSSource) -> list[FeedItem]:
-    resp = fetch(source.feed_url)
+@dataclass
+class SourceResult:
+    """Per-source crawl outcome — distinguishes ok / no_coverage / error."""
+
+    source_code: str
+    source_name: str
+    status: str  # "ok", "no_coverage", "error"
+    article_count: int = 0
+    error: str = ""
+
+
+def fetch_feed_items(source: RSSSource, cache: FeedCache | None = None) -> list[FeedItem]:
+    extra = cache.headers_for(source.feed_url) if cache else {}
+    resp = fetch(source.feed_url, extra_headers=extra or None)
+    if cache:
+        cache.update(source.feed_url, resp)
     return parse_feed(resp.content)
 
 
@@ -192,8 +210,10 @@ def fetch_article_content(source: RSSSource, item: FeedItem) -> Article:
             resp.encoding = resp.apparent_encoding or "utf-8"
             soup = BeautifulSoup(resp.text, "lxml")
             content = source.extractor(soup)
+            if not content:
+                logger.debug("[%s] extractor returned empty for %s, using RSS summary", source.code, item.link)
         except requests.RequestException:
-            pass
+            logger.debug("[%s] full-text fetch failed for %s, using RSS summary", source.code, item.link)
     if not content:
         content = strip_html(item.summary)
     return Article(
@@ -204,6 +224,7 @@ def fetch_article_content(source: RSSSource, item: FeedItem) -> Article:
         published=item.published,
         content=content,
         summary=strip_html(item.summary),
+        published_raw=item.published_raw,
     )
 
 
@@ -212,22 +233,30 @@ def crawl_rss(
     limit: int = 15,
     delay: float = 1.0,
     fetch_content: bool = True,
-) -> list[Article]:
+    cache: FeedCache | None = None,
+) -> tuple[list[Article], list[SourceResult]]:
     if sources and isinstance(sources[0], str):
         code_set = set(sources)
         sources = [s for s in TAIWAN_SOURCES if s.code in code_set]
     sources = sources or TAIWAN_SOURCES
     all_articles: list[Article] = []
+    source_results: list[SourceResult] = []
 
     for source in sources:
         print(f"  [{source.code}] Fetching {source.name}...")
         try:
-            items = fetch_feed_items(source)
+            items = fetch_feed_items(source, cache=cache)
         except Exception as exc:
             print(f"  [{source.code}] Feed failed: {exc}")
+            source_results.append(SourceResult(source.code, source.name, "error", error=str(exc)))
             continue
 
         items = items[:limit]
+        if not items:
+            print(f"  [{source.code}] No articles (feed responded but empty)")
+            source_results.append(SourceResult(source.code, source.name, "no_coverage"))
+            continue
+
         for item in items:
             if fetch_content:
                 article = fetch_article_content(source, item)
@@ -241,9 +270,14 @@ def crawl_rss(
                     published=item.published,
                     content=strip_html(item.summary),
                     summary=strip_html(item.summary),
+                    published_raw=item.published_raw,
                 )
             all_articles.append(article)
 
+        source_results.append(SourceResult(source.code, source.name, "ok", article_count=len(items)))
         print(f"  [{source.code}] Got {len(items)} articles")
 
-    return all_articles
+    if cache:
+        cache.save()
+
+    return all_articles, source_results

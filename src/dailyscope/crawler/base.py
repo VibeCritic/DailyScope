@@ -3,14 +3,19 @@
 from __future__ import annotations
 
 import hashlib
+import json
+import logging
 import re
 import time
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass, field
 from datetime import datetime
 from email.utils import parsedate_to_datetime
+from pathlib import Path
 
 import requests
+
+logger = logging.getLogger("dailyscope")
 
 HEADERS = {
     "User-Agent": (
@@ -35,6 +40,7 @@ class FeedItem:
     title: str
     link: str
     published: datetime | None = None
+    published_raw: str = ""
     summary: str = ""
     extra: dict = field(default_factory=dict)
 
@@ -63,6 +69,10 @@ def fetch(
                 time.sleep(_retry_delay(resp, backoff, attempt))
                 continue
             resp.raise_for_status()
+            content_type = resp.headers.get("content-type", "")
+            if "xml" not in content_type and "rss" not in content_type and "atom" not in content_type:
+                if "text/html" in content_type and resp.url != url:
+                    logger.warning("[fetch] %s returned text/html (possible challenge page)", url)
             return resp
         except requests.RequestException as exc:
             last_exc = exc
@@ -123,14 +133,13 @@ def parse_feed(xml_bytes: bytes) -> list[FeedItem]:
             link = el.get(f"{{{NS['rdf']}}}about", "")
         if not title or not link:
             continue
-        published = _parse_date(
-            _find_text(el, "pubDate") or _find_text(el, f"{{{NS['dc']}}}date")
-        )
+        raw_date = _find_text(el, "pubDate") or _find_text(el, f"{{{NS['dc']}}}date")
         items.append(
             FeedItem(
                 title=strip_html(title),
                 link=link,
-                published=published,
+                published=_parse_date(raw_date),
+                published_raw=raw_date,
                 summary=strip_html(_find_text(el, "description"))[:1200],
             )
         )
@@ -145,15 +154,14 @@ def parse_feed(xml_bytes: bytes) -> list[FeedItem]:
         link = link_el.get("href", "") if link_el is not None else ""
         if not title or not link:
             continue
-        published = _parse_date(
-            _text(el.find("atom:published", NS)) or _text(el.find("atom:updated", NS))
-        )
+        raw_date = _text(el.find("atom:published", NS)) or _text(el.find("atom:updated", NS))
         summary = _text(el.find("atom:summary", NS)) or _text(el.find("atom:content", NS))
         items.append(
             FeedItem(
                 title=strip_html(title),
                 link=link,
-                published=published,
+                published=_parse_date(raw_date),
+                published_raw=raw_date,
                 summary=strip_html(summary)[:1200],
             )
         )
@@ -183,3 +191,38 @@ def slugify(text: str, max_len: int = 60) -> str:
 
 def url_hash(url: str) -> str:
     return hashlib.md5(url.encode("utf-8")).hexdigest()[:8]
+
+
+class FeedCache:
+    """Stores etag/last-modified per feed URL to enable conditional requests."""
+
+    def __init__(self, cache_path: Path | None = None):
+        self._path = cache_path or Path("data/.feed_cache.json")
+        self._data: dict[str, dict[str, str]] = {}
+        if self._path.exists():
+            try:
+                self._data = json.loads(self._path.read_text(encoding="utf-8"))
+            except (json.JSONDecodeError, OSError):
+                self._data = {}
+
+    def headers_for(self, url: str) -> dict[str, str]:
+        entry = self._data.get(url, {})
+        h: dict[str, str] = {}
+        if entry.get("etag"):
+            h["If-None-Match"] = entry["etag"]
+        if entry.get("last_modified"):
+            h["If-Modified-Since"] = entry["last_modified"]
+        return h
+
+    def update(self, url: str, resp: requests.Response) -> None:
+        entry: dict[str, str] = {}
+        if resp.headers.get("ETag"):
+            entry["etag"] = resp.headers["ETag"]
+        if resp.headers.get("Last-Modified"):
+            entry["last_modified"] = resp.headers["Last-Modified"]
+        if entry:
+            self._data[url] = entry
+
+    def save(self) -> None:
+        self._path.parent.mkdir(parents=True, exist_ok=True)
+        self._path.write_text(json.dumps(self._data, indent=2), encoding="utf-8")

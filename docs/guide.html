@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DailyScope 教學：用 AI 自動產生台灣每日新聞摘要</title>
+<meta name="description" content="完整教學：如何用 DailyScope 自動爬取中央社、自由時報、公視、PTT 等 13 個台灣新聞來源，透過 AI 產生每日新聞摘要，推送到 LINE。免費，零成本在 GitHub Actions 運行。">
+<meta property="og:title" content="DailyScope 教學：用 AI 自動產生台灣每日新聞摘要">
+<meta property="og:description" content="完整教學：自動爬取 13 個台灣新聞來源 + PTT + Google 熱搜，AI 摘要推送到 LINE/Telegram/Discord。">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://vibecritic.github.io/DailyScope/guide.html">
+<meta property="og:image" content="https://vibecritic.github.io/DailyScope/social-card.png">
+<meta name="keywords" content="台灣新聞摘要, AI新聞, LINE推播, PTT爬蟲, RSS爬蟲, 自動化新聞, GitHub Actions, 開源, DailyScope, Taiwan news, news aggregator, AI summary">
+<link rel="canonical" href="https://vibecritic.github.io/DailyScope/guide.html">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=JetBrains+Mono:wght@400&display=swap">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#fafafa;--fg:#1a1a2e;--fg2:#555;--accent:#2563eb;--border:#e2e8f0;--code-bg:#f1f5f9;--surface:#fff}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f0f1a;--fg:#e8e8f0;--fg2:#a0a0b8;--accent:#60a5fa;--border:#2a2a40;--code-bg:#1e1e32;--surface:#1e1e32;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f0f1a;--fg:#e8e8f0;--fg2:#a0a0b8;--accent:#60a5fa;--border:#2a2a40;--code-bg:#1e1e32;--surface:#1e1e32;color-scheme:dark}
+body{font-family:'Noto Sans TC',system-ui,sans-serif;background:var(--bg);color:var(--fg);line-height:1.8}
+a{color:var(--accent)}
+.wrap{max-width:720px;margin:0 auto;padding:40px 20px 80px}
+h1{font-size:2rem;line-height:1.3;margin-bottom:8px}
+h2{font-size:1.4rem;margin:40px 0 16px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+h3{font-size:1.1rem;margin:24px 0 8px}
+p{margin:12px 0;color:var(--fg)}
+.meta{color:var(--fg2);font-size:.9rem;margin-bottom:32px}
+code{background:var(--code-bg);padding:2px 6px;border-radius:4px;font-family:'JetBrains Mono',monospace;font-size:.88em}
+pre{background:var(--code-bg);padding:16px;border-radius:8px;overflow-x:auto;margin:16px 0;font-family:'JetBrains Mono',monospace;font-size:.85rem;line-height:1.5}
+ul,ol{margin:12px 0;padding-left:24px}
+li{margin:6px 0}
+.cta{display:inline-block;background:var(--accent);color:#fff;padding:12px 24px;border-radius:8px;text-decoration:none;font-weight:700;margin:16px 0}
+.cta:hover{opacity:.9;text-decoration:none}
+table{width:100%;border-collapse:collapse;margin:16px 0}
+th,td{text-align:left;padding:8px 12px;border-bottom:1px solid var(--border)}
+th{font-weight:700;color:var(--fg2);font-size:.9rem}
+.back{display:inline-block;margin-bottom:24px;color:var(--fg2);font-size:.9rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a href="./" class="back">&larr; DailyScope</a>
+<h1>用 AI 自動產生台灣每日新聞摘要</h1>
+<p class="meta">DailyScope 完整教學 &middot; 5 分鐘設定 &middot; 免費運行</p>
+
+<p>每天打開新聞 APP，要花多少時間才能掌握重要資訊？DailyScope 幫你自動搞定：<strong>爬取 13 個台灣主流媒體 + PTT 熱門文章 + Google 熱搜趨勢</strong>，用 AI 分類整理，每天早上推送一份精簡的新聞摘要到你的 LINE。</p>
+
+<h2>DailyScope 是什麼？</h2>
+<p>DailyScope 是一個<strong>開源免費</strong>的 AI 新聞摘要系統，專為台灣設計。它每天自動：</p>
+<ol>
+<li><strong>爬取新聞</strong> — 中央社、自由時報、公視、聯合、ETtoday、中時、TVBS、三立、風傳媒、關鍵評論網、科技新報，共 13 個 RSS 來源</li>
+<li><strong>爬取社群</strong> — PTT 熱門看板（八卦、股票、科技等），含推文分析</li>
+<li><strong>爬取趨勢</strong> — Google Trends 台灣每日熱搜</li>
+<li><strong>AI 摘要</strong> — 用 OpenAI / Claude / Gemini / Ollama 生成分類簡報</li>
+<li><strong>推送通知</strong> — LINE Notify / Telegram / Discord / Email</li>
+</ol>
+
+<h2>為什麼選 DailyScope？</h2>
+<table>
+<tr><th>特色</th><th>說明</th></tr>
+<tr><td>免費運行</td><td>GitHub Actions 免費提供，不需要伺服器</td></tr>
+<tr><td>台灣優先</td><td>13 個在地新聞源 + PTT + 繁體中文輸出</td></tr>
+<tr><td>LINE 推送</td><td>台灣最多人用的通訊軟體，每天早上收新聞</td></tr>
+<tr><td>多 AI 支援</td><td>OpenAI、Claude、Gemini、本地 Ollama，或不用 AI</td></tr>
+<tr><td>完全開源</td><td>MIT License，可自由修改和商用</td></tr>
+<tr><td>隱私安全</td><td>資料不經過第三方，全部在你的 GitHub 帳號運行</td></tr>
+</table>
+
+<h2>5 分鐘快速開始</h2>
+
+<h3>步驟 1：Fork 專案</h3>
+<p>到 <a href="https://github.com/VibeCritic/DailyScope">github.com/VibeCritic/DailyScope</a>，點右上角的 <strong>Use this template</strong>（或 Fork）。</p>
+
+<h3>步驟 2：設定 Secrets</h3>
+<p>在你 Fork 的 repo 裡，到 <code>Settings → Secrets → Actions</code>，新增：</p>
+<pre>DAILYSCOPE_AI_PROVIDER=openai        # 或 anthropic / gemini / ollama / none
+DAILYSCOPE_AI_API_KEY=sk-your-key     # 你的 AI API Key
+DAILYSCOPE_LINE_TOKEN=your-line-token # LINE Notify Token（可選）</pre>
+
+<h3>步驟 3：啟用 GitHub Actions</h3>
+<p>到 <code>Actions</code> 分頁，點 <strong>I understand my workflows, go ahead and enable them</strong>。</p>
+
+<h3>步驟 4：完成！</h3>
+<p>每天早上 8:00（UTC+8），GitHub Actions 會自動執行 pipeline，把新聞摘要推送到你的 LINE。你也可以手動觸發：到 Actions → Daily Digest → Run workflow。</p>
+
+<h2>不用 AI 也能跑</h2>
+<p>沒有 AI API Key？沒關係！把 <code>DAILYSCOPE_AI_PROVIDER</code> 設成 <code>none</code>，DailyScope 會用關鍵詞分析自動分類新聞。雖然摘要品質不如 AI，但完全免費。</p>
+
+<h2>安裝方式</h2>
+
+<h3>pip 安裝（推薦）</h3>
+<pre>pip install dailyscope
+dailyscope run --dry-run</pre>
+
+<h3>獨立執行檔（免安裝）</h3>
+<pre># 下載 9MB 的 .pyz 檔，只需要 Python 3.10+
+curl -LO https://github.com/VibeCritic/DailyScope/releases/latest/download/dailyscope.pyz
+python dailyscope.pyz run --dry-run</pre>
+
+<h3>Docker</h3>
+<pre>docker compose up</pre>
+
+<h3>Chrome 擴充功能</h3>
+<p>從 <a href="https://github.com/VibeCritic/DailyScope/releases">Releases</a> 下載 Chrome Extension zip，解壓後載入 <code>chrome://extensions</code>，即可在工具列看到每日新聞摘要。</p>
+
+<h2>AI 供應商比較</h2>
+<table>
+<tr><th>供應商</th><th>模型</th><th>每日成本</th><th>品質</th></tr>
+<tr><td>OpenAI</td><td>GPT-4o-mini</td><td>~$0.01</td><td>很好</td></tr>
+<tr><td>Anthropic</td><td>Claude Haiku 3.5</td><td>~$0.01</td><td>很好</td></tr>
+<tr><td>Google</td><td>Gemini 2.0 Flash</td><td>免費額度</td><td>好</td></tr>
+<tr><td>Ollama</td><td>Llama 3.2（本地）</td><td>免費</td><td>尚可</td></tr>
+<tr><td>不用 AI</td><td>關鍵詞分析</td><td>免費</td><td>基本</td></tr>
+</table>
+
+<h2>常見問題</h2>
+
+<h3>LINE Notify Token 怎麼拿？</h3>
+<p>到 <a href="https://notify-bot.line.me/my/">LINE Notify</a> 登入後，點「Generate token」，選擇要推送的群組或 1-on-1，複製 token 貼到 GitHub Secrets。</p>
+
+<h3>可以自訂新聞來源嗎？</h3>
+<p>可以！在 <code>plugins/</code> 資料夾放一個 Python 檔，DailyScope 會自動載入。也可以修改 <code>config/sources/taiwan.yaml</code>。</p>
+
+<h3>支援哪些語言？</h3>
+<p>繁體中文（預設）、English、日本語。在設定檔的 <code>ai.language</code> 欄位修改。</p>
+
+<a href="https://github.com/VibeCritic/DailyScope" class="cta">在 GitHub 上查看 DailyScope →</a>
+
+</div>
+</body>
+</html>

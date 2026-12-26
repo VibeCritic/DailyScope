@@ -9,8 +9,9 @@ from pathlib import Path
 
 from .ai.summarizer import DailySummary, generate_summary
 from .config import Config, load_config
+from .crawler.base import FeedCache
 from .crawler.ptt import PTTArticle, crawl_ptt
-from .crawler.rss import Article, crawl_rss
+from .crawler.rss import Article, SourceResult, crawl_rss
 from .crawler.trends import TrendItem, crawl_trends
 
 
@@ -47,11 +48,14 @@ def run_pipeline(
     articles: list[Article] = []
     ptt_articles: list[PTTArticle] = []
     trends: list[TrendItem] = []
+    source_results: list[SourceResult] = []
 
+    cache = FeedCache(Path(data_dir / ".feed_cache.json"))
     tasks: dict[str, tuple] = {
         "rss": (crawl_rss, dict(limit=config.crawler.rss_limit,
                                 delay=config.crawler.request_delay,
-                                fetch_content=not dry_run)),
+                                fetch_content=not dry_run,
+                                cache=cache)),
     }
     if config.crawler.enable_ptt:
         tasks["ptt"] = (crawl_ptt, dict(num_boards=config.crawler.ptt_boards,
@@ -70,19 +74,33 @@ def run_pipeline(
         if plugin_dir.is_dir():
             futures[pool.submit(run_plugins, plugin_dir, config.crawler.rss_limit)] = "plugins"
 
-        dest = {"rss": lambda r: articles.extend(r),
-                "ptt": lambda r: ptt_articles.extend(r),
-                "trends": lambda r: trends.extend(r),
-                "plugins": lambda r: articles.extend(r)}
+        def _handle_rss(r: tuple[list[Article], list[SourceResult]]) -> None:
+            arts, results = r
+            articles.extend(arts)
+            source_results.extend(results)
+
+        dest: dict[str, callable] = {
+            "rss": _handle_rss,
+            "ptt": lambda r: ptt_articles.extend(r),
+            "trends": lambda r: trends.extend(r),
+            "plugins": lambda r: articles.extend(r),
+        }
 
         for future in as_completed(futures):
             tag = futures[future]
             try:
                 result = future.result()
                 dest[tag](result)
-                print(f"   {tag}: {len(result)} items")
+                count = result[0] if tag == "rss" else result
+                print(f"   {tag}: {len(count)} items")
             except Exception as exc:
                 print(f"   {tag}: failed — {exc}")
+
+    for sr in source_results:
+        if sr.status == "error":
+            print(f"   ⚠ {sr.source_name}: fetch error — {sr.error}")
+        elif sr.status == "no_coverage":
+            print(f"   ℹ {sr.source_name}: feed responded but returned no articles")
 
     print(f"   Completed in {time.monotonic() - t0:.1f}s")
 

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+<channel>
+  <title>Test News Feed</title>
+  <link>https://example.com</link>
+  <description>Test feed for DailyScope</description>
+  <item>
+    <title>台積電宣布 2 奈米製程量產提前</title>
+    <link>https://example.com/article/tsmc-2nm</link>
+    <pubDate>Thu, 26 Dec 2026 08:00:00 +0800</pubDate>
+    <description>台積電今日宣布 2 奈米製程量產時程提前至 2027 年第二季。</description>
+    <category>科技</category>
+  </item>
+  <item>
+    <title>行政院通過數位信任法草案</title>
+    <link>https://example.com/article/digital-trust</link>
+    <pubDate>Thu, 26 Dec 2026 07:30:00 +0800</pubDate>
+    <description>行政院院會今通過數位信任法草案，建立 AI 治理框架。</description>
+    <category>政治</category>
+  </item>
+  <item>
+    <title>中央氣象署發布東北季風特報</title>
+    <link>https://example.com/article/weather-alert</link>
+    <pubDate>Wed, 25 Dec 2026 18:00:00 +0800</pubDate>
+    <description>氣象署指出北部地區將降溫至 14 度，提醒民眾注意保暖。</description>
+    <category>生活</category>
+  </item>
+</channel>
+</rss>

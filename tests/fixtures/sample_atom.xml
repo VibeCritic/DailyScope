@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <title>Test Atom Feed</title>
+  <link href="https://example.com" rel="alternate"/>
+  <entry>
+    <title>公視獨家報導：再生能源政策</title>
+    <link href="https://example.com/atom/renewable" rel="alternate"/>
+    <published>2026-12-26T06:00:00+08:00</published>
+    <summary>政府宣布 2030 年再生能源佔比目標上修至 30%。</summary>
+  </entry>
+  <entry>
+    <title>花蓮地震規模 5.2</title>
+    <link href="https://example.com/atom/earthquake" rel="alternate"/>
+    <updated>2026-12-25T23:15:00+08:00</updated>
+    <summary>花蓮近海發生規模 5.2 地震，最大震度 4 級。</summary>
+  </entry>
+</feed>

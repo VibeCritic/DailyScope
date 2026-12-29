@@ -185,20 +185,25 @@ class Article:
 
 @dataclass
 class SourceResult:
-    """Per-source crawl outcome — distinguishes ok / no_coverage / error."""
+    """Per-source crawl outcome."""
 
     source_code: str
     source_name: str
-    status: str  # "ok", "no_coverage", "error"
+    status: str  # "ok", "no_coverage", "error", "not_modified", "disabled"
     article_count: int = 0
     error: str = ""
 
 
-def fetch_feed_items(source: RSSSource, cache: FeedCache | None = None) -> list[FeedItem]:
+def fetch_feed_items(source: RSSSource, cache: FeedCache | None = None) -> list[FeedItem] | None:
+    """Fetch and parse a feed. Returns None on 304 Not Modified."""
     extra = cache.headers_for(source.feed_url) if cache else {}
-    resp = fetch(source.feed_url, extra_headers=extra or None)
+    resp = fetch(source.feed_url, extra_headers=extra or None, allow_304=bool(cache))
+    if resp.status_code == 304:
+        if cache:
+            cache.record_ok(source.feed_url, resp)
+        return None
     if cache:
-        cache.update(source.feed_url, resp)
+        cache.record_ok(source.feed_url, resp)
     return parse_feed(resp.content)
 
 
@@ -243,12 +248,26 @@ def crawl_rss(
     source_results: list[SourceResult] = []
 
     for source in sources:
+        if cache and cache.is_disabled(source.feed_url):
+            reason = cache.disabled_reason(source.feed_url)
+            print(f"  [{source.code}] Skipped (disabled: {reason})")
+            source_results.append(SourceResult(source.code, source.name, "disabled", error=reason))
+            continue
+
         print(f"  [{source.code}] Fetching {source.name}...")
         try:
             items = fetch_feed_items(source, cache=cache)
         except Exception as exc:
             print(f"  [{source.code}] Feed failed: {exc}")
+            status_code = getattr(getattr(exc, "response", None), "status_code", None)
+            if cache:
+                cache.record_failure(source.feed_url, status_code, str(exc))
             source_results.append(SourceResult(source.code, source.name, "error", error=str(exc)))
+            continue
+
+        if items is None:
+            print(f"  [{source.code}] Not modified (304)")
+            source_results.append(SourceResult(source.code, source.name, "not_modified"))
             continue
 
         items = items[:limit]

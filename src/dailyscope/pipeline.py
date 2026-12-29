@@ -99,8 +99,12 @@ def run_pipeline(
     for sr in source_results:
         if sr.status == "error":
             print(f"   ⚠ {sr.source_name}: fetch error — {sr.error}")
+        elif sr.status == "disabled":
+            print(f"   ⚠ {sr.source_name}: temporarily disabled — {sr.error}")
         elif sr.status == "no_coverage":
             print(f"   ℹ {sr.source_name}: feed responded but returned no articles")
+        elif sr.status == "not_modified":
+            print(f"   ℹ {sr.source_name}: not modified (304, skipped re-parse)")
 
     print(f"   Completed in {time.monotonic() - t0:.1f}s")
 

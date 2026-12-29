@@ -14,6 +14,7 @@ from dailyscope.crawler.rss import (
     _extract_cna,
     crawl_rss,
     fetch_article_content,
+    fetch_feed_items,
 )
 
 FIXTURES = Path(__file__).parent / "fixtures"
@@ -144,6 +145,7 @@ def test_feed_cache(tmp_path):
     assert cache.headers_for("https://example.com") == {}
 
     mock_resp = MagicMock()
+    mock_resp.status_code = 200
     mock_resp.headers = {"ETag": '"abc123"', "Last-Modified": "Thu, 26 Dec 2026 00:00:00 GMT"}
     cache.update("https://example.com", mock_resp)
     cache.save()
@@ -170,3 +172,105 @@ def test_published_raw_preserved():
         mock_fetch.return_value = mock_resp
         article = fetch_article_content(source, item)
     assert article.published_raw == "Thu, 26 Dec 2026 08:00:00 +0800"
+
+
+def test_304_not_modified(tmp_path):
+    """On 304, fetch_feed_items returns None and skips parsing."""
+    source = RSSSource("test", "Test", "https://example.com/feed", "rss2")
+    cache = FeedCache(tmp_path / "cache.json")
+
+    mock_resp = MagicMock()
+    mock_resp.status_code = 304
+    mock_resp.headers = {}
+    with patch("dailyscope.crawler.rss.fetch", return_value=mock_resp):
+        result = fetch_feed_items(source, cache=cache)
+    assert result is None
+
+
+def test_304_in_crawl_rss(tmp_path):
+    """304 source should produce not_modified status."""
+    source = RSSSource("cached", "Cached Source", "https://example.com/cached", "rss2")
+    cache = FeedCache(tmp_path / "cache.json")
+
+    mock_resp = MagicMock()
+    mock_resp.status_code = 304
+    mock_resp.headers = {}
+    with patch("dailyscope.crawler.rss.fetch", return_value=mock_resp):
+        articles, results = crawl_rss(sources=[source], fetch_content=False, cache=cache)
+    assert len(articles) == 0
+    assert results[0].status == "not_modified"
+
+
+def test_cache_failure_tracking(tmp_path):
+    """Three consecutive failures should disable a source."""
+    cache = FeedCache(tmp_path / "cache.json")
+    url = "https://example.com/flaky"
+    for _ in range(3):
+        cache.record_failure(url, 500, "Internal Server Error")
+    assert cache.is_disabled(url)
+    assert cache._data[url]["consecutive_failures"] == 3
+
+
+def test_cache_403_disables_immediately(tmp_path):
+    """A single 403 should disable for 24 hours."""
+    cache = FeedCache(tmp_path / "cache.json")
+    url = "https://example.com/blocked"
+    cache.record_failure(url, 403, "Forbidden")
+    assert cache.is_disabled(url)
+    assert cache._data[url]["consecutive_failures"] == 1
+
+
+def test_cache_ok_clears_failures(tmp_path):
+    """A successful fetch should reset failure count and re-enable."""
+    cache = FeedCache(tmp_path / "cache.json")
+    url = "https://example.com/recovered"
+    for _ in range(3):
+        cache.record_failure(url, 500, "error")
+    assert cache.is_disabled(url)
+
+    mock_resp = MagicMock()
+    mock_resp.status_code = 200
+    mock_resp.headers = {}
+    cache.record_ok(url, mock_resp)
+    assert not cache.is_disabled(url)
+    assert cache._data[url]["consecutive_failures"] == 0
+
+
+def test_crawl_skips_disabled_source(tmp_path):
+    """Disabled source should be skipped with 'disabled' status."""
+    source = RSSSource("down", "Down Source", "https://example.com/down", "rss2")
+    cache = FeedCache(tmp_path / "cache.json")
+    cache.record_failure(source.feed_url, 403, "Forbidden")
+
+    articles, results = crawl_rss(sources=[source], fetch_content=False, cache=cache)
+    assert len(articles) == 0
+    assert results[0].status == "disabled"
+    assert "Forbidden" in results[0].error
+
+
+def test_dates_parsed_to_utc():
+    """Parsed dates should be converted to UTC."""
+    xml = (FIXTURES / "sample_rss.xml").read_bytes()
+    items = parse_feed(xml)
+    first = items[0]
+    assert first.published.tzinfo == timezone.utc
+    assert first.published.hour == 0  # 08:00 +0800 = 00:00 UTC
+
+
+def test_cache_304_preserves_last_ok(tmp_path):
+    """304 should update last_checked but not last_ok_at."""
+    cache = FeedCache(tmp_path / "cache.json")
+    url = "https://example.com/feed"
+
+    ok_resp = MagicMock()
+    ok_resp.status_code = 200
+    ok_resp.headers = {"ETag": '"v1"'}
+    cache.record_ok(url, ok_resp)
+    first_ok = cache._data[url]["last_ok_at"]
+
+    not_mod = MagicMock()
+    not_mod.status_code = 304
+    not_mod.headers = {}
+    cache.record_ok(url, not_mod)
+    assert cache._data[url]["last_ok_at"] == first_ok
+    assert cache._data[url]["last_checked_at"] != first_ok

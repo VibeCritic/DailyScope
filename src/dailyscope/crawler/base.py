@@ -9,7 +9,7 @@ import re
 import time
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass, field
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
 from pathlib import Path
 
@@ -56,6 +56,7 @@ def fetch(
     backoff: float = 4.0,
     extra_headers: dict | None = None,
     cookies: dict | None = None,
+    allow_304: bool = False,
 ) -> requests.Response:
     headers = dict(HEADERS)
     if extra_headers:
@@ -65,6 +66,8 @@ def fetch(
     for attempt in range(retries):
         try:
             resp = requests.get(url, headers=headers, timeout=timeout, cookies=cookies)
+            if allow_304 and resp.status_code == 304:
+                return resp
             if resp.status_code in (429, 503) and attempt < retries - 1:
                 time.sleep(_retry_delay(resp, backoff, attempt))
                 continue
@@ -76,6 +79,9 @@ def fetch(
             return resp
         except requests.RequestException as exc:
             last_exc = exc
+            r = getattr(exc, "response", None)
+            if r is not None and r.status_code in (403, 404):
+                raise
             if attempt < retries - 1:
                 time.sleep(backoff * (2**attempt))
     raise last_exc or RuntimeError(f"Fetch failed: {url}")
@@ -90,7 +96,7 @@ def _retry_delay(resp: requests.Response, backoff: float, attempt: int) -> float
             wait = float(raw)
         except ValueError:
             continue
-        if 0 < wait <= 300:
+        if 0 < wait <= 600:
             return wait + 2
     return backoff * (2**attempt)
 
@@ -99,14 +105,19 @@ def _parse_date(raw: str) -> datetime | None:
     raw = (raw or "").strip()
     if not raw:
         return None
+    dt = None
     try:
-        return parsedate_to_datetime(raw)
+        dt = parsedate_to_datetime(raw)
     except (TypeError, ValueError):
         pass
-    try:
-        return datetime.fromisoformat(raw.replace("Z", "+00:00"))
-    except ValueError:
-        return None
+    if dt is None:
+        try:
+            dt = datetime.fromisoformat(raw.replace("Z", "+00:00"))
+        except ValueError:
+            return None
+    if dt is not None and dt.tzinfo is not None:
+        dt = dt.astimezone(timezone.utc)
+    return dt
 
 
 def _text(el: ET.Element | None) -> str:
@@ -194,16 +205,26 @@ def url_hash(url: str) -> str:
 
 
 class FeedCache:
-    """Stores etag/last-modified per feed URL to enable conditional requests."""
+    """Per-source conditional-request headers and health tracking.
+
+    Stores etag/last-modified for conditional requests, plus per-source
+    failure counts and disabled_until so persistently broken feeds stop
+    wasting requests.
+    """
+
+    _MAX_DISABLE = 21600  # 6 hours
 
     def __init__(self, cache_path: Path | None = None):
         self._path = cache_path or Path("data/.feed_cache.json")
-        self._data: dict[str, dict[str, str]] = {}
+        self._data: dict[str, dict] = {}
         if self._path.exists():
             try:
                 self._data = json.loads(self._path.read_text(encoding="utf-8"))
             except (json.JSONDecodeError, OSError):
                 self._data = {}
+
+    def _entry(self, url: str) -> dict:
+        return self._data.setdefault(url, {})
 
     def headers_for(self, url: str) -> dict[str, str]:
         entry = self._data.get(url, {})
@@ -214,14 +235,51 @@ class FeedCache:
             h["If-Modified-Since"] = entry["last_modified"]
         return h
 
-    def update(self, url: str, resp: requests.Response) -> None:
-        entry: dict[str, str] = {}
+    def is_disabled(self, url: str) -> bool:
+        until = self._data.get(url, {}).get("disabled_until")
+        if not until:
+            return False
+        return datetime.fromisoformat(until) > datetime.now(timezone.utc)
+
+    def disabled_reason(self, url: str) -> str:
+        return self._data.get(url, {}).get("last_error", "")
+
+    def record_ok(self, url: str, resp: requests.Response) -> None:
+        entry = self._entry(url)
         if resp.headers.get("ETag"):
             entry["etag"] = resp.headers["ETag"]
         if resp.headers.get("Last-Modified"):
             entry["last_modified"] = resp.headers["Last-Modified"]
-        if entry:
-            self._data[url] = entry
+        entry["last_status"] = resp.status_code
+        entry["last_checked_at"] = datetime.now(timezone.utc).isoformat()
+        if resp.status_code != 304:
+            entry["last_ok_at"] = datetime.now(timezone.utc).isoformat()
+        entry["consecutive_failures"] = 0
+        entry.pop("disabled_until", None)
+        entry.pop("last_error", None)
+
+    def record_failure(self, url: str, status: int | None, error: str) -> None:
+        entry = self._entry(url)
+        n = entry.get("consecutive_failures", 0) + 1
+        entry["consecutive_failures"] = n
+        entry["last_status"] = status
+        entry["last_error"] = error
+        entry["last_checked_at"] = datetime.now(timezone.utc).isoformat()
+
+        if status in (403, 404):
+            disable_secs = 86400
+        elif n >= 3:
+            disable_secs = min(3600 * (2 ** (n - 3)), self._MAX_DISABLE)
+        else:
+            disable_secs = 0
+
+        if disable_secs:
+            entry["disabled_until"] = (
+                datetime.now(timezone.utc) + timedelta(seconds=disable_secs)
+            ).isoformat()
+
+    def update(self, url: str, resp: requests.Response) -> None:
+        self.record_ok(url, resp)
 
     def save(self) -> None:
         self._path.parent.mkdir(parents=True, exist_ok=True)
